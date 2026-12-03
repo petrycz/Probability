@@ -4076,87 +4076,90 @@ function p2_problems(){
 }
 
 /* ================= MODULE 4 — CONTINUOUS RANDOM VARIABLES ================= */
-function p3_recall(){recallFrom(`Module 4 moves from variables that take a list of values to variables that can land anywhere in a range — a return, a waiting time, a score. Everything carries over from Modules 1–3 with sums replaced by integrals: Module 1's density-as-area picture, and Module 3's cdf, expectation and variance. The calculus it leans on: the derivative as a limit and the chain rule, integrals and the FTC, substitution and improper integrals, and the polar change of variables (for the Gaussian).`,['p0','p1','p2','calc_c2','calc_c4','calc_c5','calc_c9'],RECALL_HINT);}
+function p3_recall(){recallFrom(`Module 4 moves from discrete variables — whose probability sits on a list of values, finite like a die's or infinite like the geometric's $1,2,3,\\dots$, each with positive probability — to continuous ones, which give every single value probability $0$ and spread their probability smoothly over a range instead: a return, a waiting time, a score. (What separates the two is where the probability sits, not which values can occur — beat 2 makes this precise.) The module builds continuous variables as the limit of discrete ones on a finer and finer grid, so everything carries over from Modules 1–3 with sums replaced by integrals: Module 1's density-as-area picture, and Module 3's cdf, expectation and variance. The calculus it leans on: the derivative as a limit and the chain rule, integrals and the FTC, substitution and improper integrals, and the polar change of variables (for the Gaussian).`,['p0','p1','p2','calc_c2','calc_c4','calc_c5','calc_c9'],RECALL_HINT);}
 
 function p3_cdf(){
-  stage.innerHTML=`<div class="card"><h2>Continuous variables: where a score lands</h2>
-    <p>Your model scores each trade by taking two independent signals, each a number anywhere in $[0,1]$, and keeping the larger: the score is $M=\\max(U_1,U_2)$. A score can be $0.6$, or $0.6013$, or any other number in between. Does any one exact score even have a positive chance? If not, Module 3's pmf, which listed each value's probability, says nothing here. <b>So how do you say where scores tend to land, and how do you compare one score with another?</b> This beat answers that, using Module 3's cdf.</p>
-    <p><b>The picture.</b> The curve is the cdf of the score, $F(x)=P(M\\le x)$: the chance the score is at most $x$. Drag $x$, and pick a window width $h$; the gold segment joins the curve at $x$ and at $x+h$. For contrast, switch to a score you already know how to handle — the larger of two dice, divided by 6, which takes only six values.</p>
-    <canvas id="cvc4" width="640" height="300"></canvas>
-    <div class="seg" id="segc4" style="margin-top:7px"></div>
-    <div class="ctrls" style="margin-top:6px"><span class="slabel" id="cxL">x = 0.60</span><input type="range" id="cx" min="0" max="0.95" step="0.001" value="0.6"></div>
-    <div class="seg" id="segch" style="margin-top:7px"></div>
-    <div class="readout"><div class="rdc"><div class="k">F(x)</div><div class="v" id="c1">—</div></div><div class="rdc"><div class="k">P(x &lt; M ≤ x+h)</div><div class="v" id="c2">—</div></div><div class="rdc"><div class="k">that ÷ h</div><div class="v" id="c3">—</div></div></div>
-    <p class="small">The dice score's cdf climbs in jumps; the signal score's climbs smoothly. Shrink $h$ and watch the window's probability, and the probability divided by $h$. In dice mode, set $x=0.666$, just below the jump at $\\frac46\\approx0.6667$, then shrink $h$: probability ÷ $h$ blows up — a staircase has no slope at its jumps.</p>
-    <p>Work out the answer to the question step by step. Each signal is uniform on $[0,1]$: the chance it lands in a piece of $[0,1]$ is that piece's length.</p>
-    ${gQ('cq',1,`Start with one signal. What is $P(U_1\\le0.6)$?`,
-      `$U_1\\le0.6$ means landing in $[0,0.6]$, of length $0.6$. So $P(U_1\\le0.6)=0.6$, and in general $P(U\\le x)=x$.`)}
-    ${gQ('cq',2,`Now the score. What is $P(M\\le0.6)$? (Module 3, beat 3: the larger of independent copies is $\\le x$ exactly when every copy is.)`,
-      `$\\{M\\le0.6\\}=\\{U_1\\le0.6\\}\\cap\\{U_2\\le0.6\\}$. The signals are independent — any event about $U_1$ is independent of any event about $U_2$ — so $P(M\\le0.6)=0.6\\times0.6=0.36$. In general the score's cdf is $F(x)=x^2$ on $[0,1]$.`)}
-    ${gQ('cq',3,`Where scores land: what is the chance the score falls in the window $(0.5,\\,0.6]$?`,
-      `$\\{M\\le0.6\\}$ is $\\{M\\le0.5\\}$ plus the separate piece $\\{0.5\\lt M\\le0.6\\}$, so $P(0.5\\lt M\\le0.6)=F(0.6)-F(0.5)=0.36-0.25=0.11$.`)}
-    ${gQ('cq',4,`Switch to the dice score for a moment. Its cdf is $P(\\text{larger roll}\\le k)=\\frac{k^2}{36}$ at $x=\\frac k6$. How big is its jump at $x=\\frac46$, that is $F(\\tfrac46)-F(\\tfrac36)$? Compare it with $P(\\text{larger roll}=4)$.`,
-      `$\\frac{16}{36}-\\frac9{36}=\\frac7{36}\\approx0.194$. And $P(\\text{larger roll}=4)=\\frac7{36}$ too: the 7 outcomes $(4,1),(4,2),(4,3),(4,4),(1,4),(2,4),(3,4)$. The jump <em>is</em> the probability of that value.`)}
-    ${gQ('cq',5,`Back to the signal score. What about the exact score $0.6$? Shrink a window that ends at $0.6$: $P(0.6-h\\lt M\\le0.6)=0.36-(0.6-h)^2$. What does this tend to as $h\\to0$?`,
-      `$0.36-(0.6-h)^2\\to0$. The exact score $0.6$ lies inside every one of these windows, so its probability is at most theirs, which goes to $0$: $P(M=0.6)=0$. Exact scores cannot be compared by their probabilities — they are all $0$.`)}
-    ${gQ('cq',6,`So compare windows of equal width instead, measuring probability <em>per unit width</em>. Compute $\\frac{P(0.6\\lt M\\le0.61)}{0.01}$.`,
-      `$\\frac{0.61^2-0.6^2}{0.01}=\\frac{0.3721-0.36}{0.01}=1.21$. With $h=0.001$ it is $1.201$: it settles at $1.2$, the slope of $F(x)=x^2$ at $0.6$.`)}
-    ${gQ('cq',7,`Now compare two scores. With the same width $h=0.01$, compute $\\frac{P(0.9\\lt M\\le0.91)}{P(0.3\\lt M\\le0.31)}$: how many times as likely is the window near $0.9$?`,
-      `$\\frac{0.91^2-0.9^2}{0.31^2-0.3^2}=\\frac{0.0181}{0.0061}\\approx2.97$. Narrower windows push it to exactly $3=\\frac{2(0.9)}{2(0.3)}$, the ratio of the slopes.`)}
+  stage.innerHTML=`<div class="card"><h2>From discrete to continuous: refining the grid</h2>
+    <p>Your model scores a trade by drawing two independent signals and keeping the larger: $M=\\max(U_1,U_2)$. Start with a version you already know. Each signal takes one of $n$ equally likely levels $\\frac1n,\\frac2n,\\dots,1$ — with $n=6$ that is two dice, the larger divided by 6 — so $M$ is discrete, with a pmf and a staircase cdf (Module 3, beat 3). Now refine the signals: $n=10$, $100$, $1000$, … <b>What happens to the pmf and the cdf as the grid gets finer, and what describes the limit?</b></p>
+    <p><b>The picture.</b> Left: the pmf of $M$, in one of two views — the bars' heights (probability), or each bar divided by the grid spacing $\\frac1n$ (probability per unit width). Right: the cdf. Step up $n$ and watch both. (The numbers fill in once you have worked the problems.)</p>
+    <canvas id="cvc4" width="640" height="290"></canvas>
+    <div class="seg" id="segcn" style="margin-top:7px"></div>
+    <div class="seg" id="segcv" style="margin-top:7px"></div>
+    <div class="readout"><div class="rdc"><div class="k">tallest bar</div><div class="v" id="c1">—</div></div><div class="rdc"><div class="k">P(M ≤ 0.6)</div><div class="v" id="c2">—</div></div><div class="rdc"><div class="k">P(0.5 &lt; M ≤ 0.6)</div><div class="v" id="c3">—</div></div></div>
+    <p>With $n$ levels, $P(M\\le\\frac kn)=\\left(\\frac kn\\right)^2$: both signals must be at most $\\frac kn$, and each is with probability $\\frac kn$.</p>
+    ${gQ('cq',1,`Take $n=10$. What is $P(M\\le0.6)$?`,
+      `Both signals at most $0.6$: $0.6\\times0.6=0.36$.`)}
+    ${gQ('cq',2,`Still $n=10$. What is $P(M=0.6)$, the height of the bar at $0.6$?`,
+      `$P(M\\le0.6)-P(M\\le0.5)=0.36-0.25=0.11$.`)}
+    ${gQ('cq',3,`Now $n=100$. The bar at $0.6$ is $P(M=0.6)=P(M\\le0.60)-P(M\\le0.59)$. How tall is it?`,
+      `$0.36-0.59^2=0.36-0.3481=0.0119$ — about a tenth of the $n=10$ bar. Every bar shrinks like this as $n$ grows.`)}
+    ${gQ('cq',4,`Divide that bar by the grid spacing $\\frac1{100}=0.01$. What do you get?`,
+      `$\\frac{0.0119}{0.01}=1.19$. At $n=10$ it was $\\frac{0.11}{0.1}=1.1$; at $n=1000$ it is $\\frac{0.36-0.599^2}{0.001}=\\frac{0.001199}{0.001}=1.199$. The bar shrinks to $0$, but bar ÷ spacing settles at $1.2$.`)}
+    ${gQ('cq',5,`Same $n=100$, but at $0.3$: compute $\\frac{P(M=0.3)}{0.01}$, where $P(M=0.3)=P(M\\le0.30)-P(M\\le0.29)$. Compare with Problem 4's $1.19$ at $0.6$ — what rule in $x$ do the two suggest?`,
+      `$\\frac{0.09-0.0841}{0.01}=0.59$. At $0.6$ it was $1.19\\approx2(0.6)$; at $0.3$ it is $0.59\\approx2(0.3)$: bar ÷ spacing is close to $2x$ — the slope of the cdf $x^2$.`)}
+    ${gQ('cq',6,`With $n=100$, what is $P(0.5\\lt M\\le0.6)$?`,
+      `$0.36-0.25=0.11$ — the same as with $n=10$, and with any $n$ that has $0.5$ and $0.6$ on its grid. At $n=10$ this range held a single bar (the one at $0.6$, Problem 2); at $n=100$ it is spread over 10 bars. Ranges keep their probability while single values lose theirs.`)}
+    ${gQ('cq',7,`So does every refinement end in a smooth ramp? No — refining is not enough by itself. Squeeze all $n$ levels into $[0,\\frac1n]$: each signal takes one of $\\frac1{n^2},\\frac2{n^2},\\dots,\\frac n{n^2}$, equally likely. The bars are the same heights as before (tallest $\\frac{2n-1}{n^2}\\to0$). What is $P(M\\le\\frac1n)$?`,
+      `$1$: every level is at most $\\frac1n$, so the score always is. As $n$ grows, $[0,\\frac1n]$ shrinks toward the single point $0$, yet it keeps all the probability — the limit is one jump of size 1 at $0$, a discrete variable, even though every step shrank.`)}
     ${gProg('cprog')}
     <div id="cdone" style="display:none">
-    <p style="margin-top:16px"><b>What you found:</b> windows describe where the score lands, exact scores have probability 0, and scores are compared by probability per unit width, which settled to the cdf's slope. The steps below show this holds for any such variable.</p>
-    <p><b>Step 1: where scores land — windows from the cdf.</b> For any random variable and any $a\\lt b$, the event $\\{X\\le b\\}$ is $\\{X\\le a\\}$ together with the separate piece $\\{a\\lt X\\le b\\}$, so their probabilities add, and</p>
-    <div class="eqbox">$$P(a\\lt X\\le b)=F(b)-F(a).$$</div>
-    <p>Problem 3 was $a=0.5$, $b=0.6$. Nothing here needs a pmf: it is Module 3, beat 3's running total, read backwards.</p>
-    <p><b>Step 2: why exact scores tell you nothing.</b> Take the window $(x-h,x]$, of probability $F(x)-F(x-h)$, which contains the single value $x$. For the dice score, once $h$ is smaller than the gap to the next lower value, the window contains no possible value except $x$, so its probability is exactly $P(X=x)$: at $x=\\frac46$ that is the jump $\\frac7{36}$ (Problem 4). So a discrete variable's pmf is the list of its cdf's jumps. The signal score's $F$ has no jumps: the window's probability goes to $0$, and since it is at least $P(M=x)$, we get $P(M=x)=0$ for every $x$ (Problem 5). Probability $0$ does not mean impossible: some exact score occurs on every trade; no particular one has a positive chance.</p>
-    <p>Consequence — endpoints don't matter: $P(a\\le X\\le b)=P(X=a)+P(a\\lt X\\le b)=0+P(a\\lt X\\le b)$.</p>
-    <p><b>Step 3: comparing scores — probability per unit width.</b> To compare scores, compare equally short windows next to them. Divide the window's probability by its width and let the width shrink (a window on the left of $x$ gives the same limit wherever $F'$ exists, since the derivative is a two-sided limit — Calculus Module 3):</p>
-    <div class="eqbox">$$\\frac{P(x\\lt X\\le x+h)}{h}=\\frac{F(x+h)-F(x)}{h}\\;\\longrightarrow\\;F'(x)\\qquad(h\\to0).$$</div>
-    <p>The right side is the difference quotient that defines the derivative (Calculus Module 3). So probability per unit width is the slope of the cdf. For the score: $f(x)=F'(x)=2x$ on $[0,1]$, so $f(0.6)=1.2$ (Problem 6). Outside $[0,1]$, $F$ is flat ($0$ to the left, $1$ to the right), so $f=0$ there. At $x=1$ the slope jumps from $2$ to $0$, so $F'(1)$ does not exist; the value of $f$ at a single point changes no area, so it doesn't matter.</p>
-    <div class="defn"><span class="dt">Continuous random variable and its density</span>A random variable $X$ is <b>continuous</b> if its cdf $F$ has no jumps and has a slope $f=F'$ (except perhaps at a few points). Then $f$ is the <b>probability density function</b> (pdf) of $X$: $$f(x)=F'(x)=\\lim_{h\\to0}\\frac{P(x\\lt X\\le x+h)}{h},$$ probability per unit width near $x$. A short window of width $h$ near $x$ has probability about $f(x)\\,h$.</div>
-    <p>This answers the question's second half. $f(0.9)=1.8$ and $f(0.3)=0.6$, so a short window near $0.9$ catches the score about $\\frac{1.8}{0.6}=3$ times as often as an equally short window near $0.3$ (Problem 7: $2.97$ at $h=0.01$, exactly 3 in the limit). A density value is not itself a probability — $f(0.9)=1.8$ is bigger than 1 — only $f(x)\\,h$ for a short window is. This is the curve Module 1, beat 3's histogram bars settled onto: each bar was a bin's share divided by the bin's width, the same quotient as above.</p>
-    <p><b>Step 4: consequence — back from the density to windows.</b> Since $f=F'$, $F$ is an antiderivative of $f$, and the Fundamental Theorem (Calculus Module 5) turns Step 1 into an integral:</p>
-    <div class="eqbox">$$P(a\\lt X\\le b)=F(b)-F(a)=\\int_a^b f(x)\\,dx.$$</div>
-    <p>(Where $F$ has a few points with no slope, like $x=1$ here, split $[a,b]$ at them and apply the theorem to each piece; $F$ has no jumps, so the pieces' differences add back up to $F(b)-F(a)$.) A window's probability is the area under the density over it — Module 1's rule, now derived. Check: $\\int_{0.5}^{0.6}2x\\,dx=0.6^2-0.5^2=0.11$ (Problem 3). Two properties follow: $f\\ge0$, because $F$ never decreases; and the total area is $F$'s full climb from $0$ to $1$ — for the score, splitting at $0$ and $1$: $0+\\int_0^1 2x\\,dx+0=1$.</p>
-    ${gAnchor(`Here an outcome is the pair of signals $\\omega=(u_1,u_2)$, so $\\Omega$ is the unit square, and “uniform and independent” makes probability equal to area — the dart on the square from Module 1, beat 3. The event $\\{M\\le x\\}$ is the set of pairs with both coordinates $\\le x$: the small square $[0,x]^2$, of area $x^2$. So $F(x)=x^2$ is literally an area in $\\Omega$, and the window $\\{0.5\\lt M\\le0.6\\}$ is the L-shaped strip between the squares of side $0.5$ and $0.6$. The single score $\\{M=0.6\\}$ is just the two edges of a square — a set of zero area.`)}
-    <div class="task"><b>A stronger model</b>Your model now takes the best of <em>three</em> independent signals, each uniform on $[0,1]$. How many times as likely is its score to land in a short window around $0.9$ than in an equally short window around $0.5$, in the limit as the windows shrink? Enter a decimal.</div>
+    <p style="margin-top:16px"><b>What you found:</b> as the grid refines, single bars shrink toward $0$, ranges keep their probability, and bar ÷ spacing settles near $2x$ — but squeezing all the levels into a shrinking range keeps all the probability in one spot (Problem 7). The steps below follow each to the limit.</p>
+    <p><b>Step 1: the limit has a cdf but no pmf.</b> At every grid point the cdf is $\\left(\\frac kn\\right)^2$, the same formula for all $n$. The staircase's steps are the bars: step $k$ is $\\frac{k^2-(k-1)^2}{n^2}=\\frac{2k-1}{n^2}$, largest at $k=n$, and $\\frac{2n-1}{n^2}\\lt\\frac{2n}{n^2}=\\frac2n$, so they shrink to nothing. In the limit the staircase becomes the smooth ramp $F(x)=x^2$ on $[0,1]$. The pmf, though, becomes a row of bars whose heights are all $0$: in the limit $P(M=x)=0$ for every $x$. That is the new kind of variable.</p>
+    <div class="defn"><span class="dt">Continuous random variable</span>$X$ is <b>continuous</b> if $P(X=x)=0$ for every single value $x$ — its cdf has no jumps. It is the limit of discrete variables whose steps shrink to $0$ and in which no range whose width shrinks to $0$ keeps a share of probability that stays away from $0$ (as $[0,\\frac1n]$ kept all of it in Problem 7).</div>
+    <p><b>Step 2: what survives — ranges, and probability per width.</b> A range's probability is still $F(b)-F(a)$ (Problem 6). And bar ÷ spacing is</p>
+    <div class="eqbox">$$\\frac{P(M=\\frac kn)}{1/n}=\\frac{F(\\frac kn)-F(\\frac{k-1}n)}{1/n}\\;\\longrightarrow\\;F'(x)\\quad\\text{as } n\\to\\infty,\\ \\tfrac kn\\to x,$$</div>
+    <p>the difference quotient that defines the derivative (Calculus Module 3). For the score, $F'(x)=2x$ — the rule Problems 4–5 suggested: $1.2$ at $0.6$, $0.6$ at $0.3$.</p>
+    <div class="defn"><span class="dt">Density</span>The <b>density</b> of a continuous $X$ is $f=F'$ (where the slope exists): probability per unit width. A short range of width $h$ near $x$ has probability about $f(x)\\,h$. Here $f(x)=2x$ on $[0,1]$ and $0$ elsewhere.</div>
+    <p>A density value is not a probability — $f(0.9)=1.8\\gt1$, so it cannot be one — only $f(x)\\,h$ for a short range is. It compares nearby chances: a short range near $0.9$ catches the score $\\frac{1.8}{0.6}=3$ times as often as one near $0.3$.</p>
+    <p><b>Step 3: sums become integrals.</b> On the grid, a range's probability is a sum of bars, and each bar is (bar ÷ spacing) × spacing, about $f(x)\\cdot\\frac1n$. That is a Riemann sum (Calculus Module 5), so in the limit</p>
+    <div class="eqbox">$$P(a\\lt X\\le b)=\\int_a^b f(x)\\,dx=F(b)-F(a).$$</div>
+    <p>Check: $\\int_{0.5}^{0.6}2x\\,dx=0.11$ (Problem 6). Every density has $f\\ge0$ (bars are never negative) and total area $1$ (the bars add to 1).</p>
+    <p><b>Step 4: what “continuous” does and does not mean.</b> Not that the values are non-integers — the dice score $\\frac16,\\dots,1$ is discrete. Not that there are infinitely many values — Module 3's geometric has $P(T=k)\\gt0$ for every $k=1,2,3,\\dots$, a staircase with infinitely many steps. The test is where the probability sits: on a list of values (discrete, sums), or on no single value (continuous, integrals — with a density, as throughout this course).</p>
+    <p>And refining a grid gives a continuous limit only when two things happen: the steps shrink, <em>and</em> no range whose width shrinks to $0$ keeps a share of probability that stays away from $0$. Problem 7 had the first without the second, and its limit was a single jump.</p>
+    ${gAnchor(`On the grid, an outcome is a pair of levels $(\\frac{i}{n},\\frac{j}{n})$: $n^2$ equally likely points in the unit square. $\\{M\\le\\frac kn\\}$ is the $k\\times k$ block of points in the corner, so $P=\\frac{k^2}{n^2}$. Refining the grid fills the square; the block becomes the square $[0,x]^2$ and its share becomes its area $x^2$ — Module 1, beat 3's dart on the unit square, where probability is area. The single value $\\{M=x\\}$ shrinks to two edges of a square: no area.`)}
+    <div class="task"><b>A stronger model</b>The model now takes the best of <em>three</em> independent signals, each uniform on $[0,1]$ (the limit of fine levels). Its cdf is $x^3$ (all three at most $x$ — Module 3, beat 3). How many times as likely is its score to land in a short range around $0.9$ as in an equally short range around $0.5$, in the limit as the ranges shrink? Enter a decimal.</div>
     ${gateHTML('e.g. 2.5')}
     </div></div>`;
-  const cv=document.getElementById('cvc4'),sx=document.getElementById('cx');let mode='u',h=0.01,done=false;
-  const Fu=x=>x<=0?0:x>=1?1:x*x,Fd=x=>{const k=Math.floor(x*6+1e-9);return k<=0?0:k>=6?1:(k*k)/36;};
-  function draw(){const x=+sx.value,F=mode==='u'?Fu:Fd;p0Set('cxL','x = '+x.toFixed(3));
-    const w=F(x+h)-F(x);p0Set('c1',F(x).toFixed(4));p0Set('c2',w.toFixed(4));p0Set('c3',(w/h).toFixed(3));
+  const cv=document.getElementById('cvc4');let n=6,view='p',done=false;
+  const Fg=(k)=>(k/n)*(k/n);
+  function draw(){
+    const big=(2*n-1)/(n*n),k6=Math.floor(0.6*n+1e-9),k5=Math.floor(0.5*n+1e-9);
+    const on=Math.abs(0.6*n-Math.round(0.6*n))<1e-9;p0Set('c1',done?big.toFixed(4):'?');p0Set('c2',!done?'?':on?Fg(k6).toFixed(4):'0.6 not a level');p0Set('c3',!done?'?':on?(Fg(k6)-Fg(k5)).toFixed(4):'0.6 not a level');
     const ctx=cv.getContext&&cv.getContext('2d');if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
-    const L=50,R=620,T=16,B=262,X=v=>L+(R-L)*v,Y=v=>B-(B-T)*v;
-    ctx.strokeStyle='#26354a';ctx.lineWidth=1;ctx.font=p0Font(11);ctx.fillStyle='#9fb0c4';
-    for(let v=0;v<=1.0001;v+=0.25){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(R,Y(v));ctx.stroke();ctx.textAlign='right';ctx.fillText(v.toFixed(2),L-6,Y(v)+4);ctx.textAlign='center';ctx.fillText(v.toFixed(2),X(v),B+16);}
-    ctx.fillText(mode==='u'?'score x  (max of two uniforms)':'score x  (larger of two dice ÷ 6)',(L+R)/2,B+31>cv.height?B+16:B+31);
-    ctx.strokeStyle='#6fa8e8';ctx.lineWidth=2.5;ctx.beginPath();
-    if(mode==='u'){for(let i=0;i<=200;i++){const v=i/200;i?ctx.lineTo(X(v),Y(Fu(v))):ctx.moveTo(X(v),Y(Fu(v)));}ctx.stroke();}
-    else{for(let k=0;k<6;k++){const a=k/6,b=(k+1)/6;ctx.beginPath();ctx.moveTo(X(a),Y(Fd(a)));ctx.lineTo(X(b),Y(Fd(a)));ctx.stroke();
-      ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(b),Y(Fd(a)));ctx.lineTo(X(b),Y(Fd(b)));ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=2.5;
-      ctx.fillStyle='#6fa8e8';ctx.beginPath();ctx.arc(X(b),Y(Fd(b)),3.5,0,7);ctx.fill();}}
-    ctx.strokeStyle='#d4a640';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(x),Y(F(x)));ctx.lineTo(X(x+h),Y(F(x+h)));ctx.stroke();
-    ctx.fillStyle='#d4a640';[x,x+h].forEach(v=>{ctx.beginPath();ctx.arc(X(v),Y(F(v)),3.5,0,7);ctx.fill();});
-    ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(212,166,64,0.6)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(x),B);ctx.lineTo(X(x),Y(F(x)));ctx.lineTo(L,Y(F(x)));ctx.stroke();ctx.setLineDash([]);
-    if(done&&mode==='u'){ctx.strokeStyle='rgba(212,166,64,0.85)';ctx.lineWidth=1.5;ctx.beginPath();const s=2*x;ctx.moveTo(X(x-0.15),Y(Fu(x)-0.15*s));ctx.lineTo(X(x+0.15),Y(Fu(x)+0.15*s));ctx.stroke();
-      ctx.fillStyle='#d4a640';ctx.textAlign='left';ctx.fillText('tangent slope f(x) = 2x = '+(2*x).toFixed(2),L+8,T+12);}
-    ctx.fillStyle='#9fb0c4';ctx.textAlign='left';ctx.fillText('F(x) = P(M ≤ x)',L+8,done&&mode==='u'?T+28:T+12);}
-  p0Seg('segc4',[['u','two uniforms (continuous)'],['d','two dice ÷ 6 (discrete)']],'u',v=>{mode=v;draw();});
-  p0Seg('segch',[['0.1','window h = 0.1'],['0.01','h = 0.01'],['0.001','h = 0.001']],'0.01',v=>{h=+v;draw();});
-  sx.oninput=draw;draw();
-  gWire('cq',[[1,0.6,0.001],[2,0.36,0.001],[3,0.11,0.001],[4,7/36,0.002],[5,0,0.0005],[6,1.21,0.012],[7,0.0181/0.0061,0.02]],'cprog','cdone',()=>{done=true;draw();});
+    const T=22,B=250;ctx.font=p0Font(11);
+    // left panel: pmf
+    const L1=42,R1=305,X1=v=>L1+(R1-L1)*v,ymax=view==='p'?0.32:2.2,Y1=v=>B-(B-T)*Math.min(v,ymax)/ymax;
+    ctx.strokeStyle='#26354a';ctx.fillStyle='#9fb0c4';ctx.lineWidth=1;
+    [0,ymax/2,ymax].forEach(v=>{ctx.beginPath();ctx.moveTo(L1,Y1(v));ctx.lineTo(R1,Y1(v));ctx.stroke();ctx.textAlign='right';if(done||view==='p')ctx.fillText(v.toFixed(view==='p'?2:1),L1-5,Y1(v)+4);});
+    ctx.textAlign='center';[0,0.5,1].forEach(v=>ctx.fillText(String(v),X1(v),B+14));
+    ctx.fillText(view==='p'?'pmf: bar heights':'bar ÷ spacing',(L1+R1)/2,T-8);
+    const w=Math.max(0.6,(R1-L1)/n-(n<=100?2:0));
+    for(let k=1;k<=n;k++){const pk=(2*k-1)/(n*n),v=view==='p'?pk:pk*n;ctx.fillStyle='rgba(63,110,165,0.9)';ctx.fillRect(X1(k/n)-w,Y1(v),w,B-Y1(v));}
+    if(done&&view==='d'){ctx.strokeStyle='#d4a640';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X1(0),Y1(0));ctx.lineTo(X1(1),Y1(2));ctx.stroke();ctx.fillStyle='#d4a640';ctx.textAlign='left';ctx.fillText('f(x) = 2x',X1(0.05),Y1(1.9));}
+    // right panel: cdf
+    const L2=362,R2=625,X2=v=>L2+(R2-L2)*v,Y2=v=>B-(B-T)*v;
+    ctx.strokeStyle='#26354a';ctx.lineWidth=1;ctx.fillStyle='#9fb0c4';
+    [0,0.5,1].forEach(v=>{ctx.beginPath();ctx.moveTo(L2,Y2(v));ctx.lineTo(R2,Y2(v));ctx.stroke();ctx.textAlign='right';ctx.fillText(v.toFixed(1),L2-5,Y2(v)+4);ctx.textAlign='center';ctx.fillText(String(v),X2(v),B+14);});
+    ctx.fillText('cdf: P(M ≤ x)',(L2+R2)/2,T-8);
+    ctx.strokeStyle='#6fa8e8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X2(0),Y2(0));
+    for(let k=0;k<n;k++){const y=Fg(k);ctx.lineTo(X2((k+1)/n),Y2(y));ctx.lineTo(X2((k+1)/n),Y2(Fg(k+1)));}
+    ctx.lineTo(X2(1),Y2(1));ctx.stroke();
+    if(done){ctx.setLineDash([4,4]);ctx.strokeStyle='#d4a640';ctx.lineWidth=1.5;ctx.beginPath();for(let i=0;i<=100;i++){const v=i/100;i?ctx.lineTo(X2(v),Y2(v*v)):ctx.moveTo(X2(v),Y2(v*v));}ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#d4a640';ctx.textAlign='left';ctx.fillText('limit F(x) = x²',X2(0.05),Y2(0.85));}
+  }
+  p0Seg('segcn',[['6','n = 6 (dice)'],['10','n = 10'],['100','n = 100'],['1000','n = 1000']],'6',v=>{n=+v;draw();});
+  p0Seg('segcv',[['p','view: probability'],['d','view: probability ÷ spacing']],'p',v=>{view=v;draw();});
+  draw();
+  gWire('cq',[[1,0.36,0.001],[2,0.11,0.001],[3,0.0119,0.0002],[4,1.19,0.006],[5,0.59,0.006],[6,0.11,0.001],[7,1,0.001]],'cprog','cdone',()=>{done=true;draw();});
   const g=(0.9/0.5)**2;
   numChk(document.getElementById('gate'),g,()=>{addReveal(`<div class="rh">✓ ≈ 3.24</div>
-    <p>The score $S$ is the best of three, so $F(x)=P(S\\le x)=x^3$ (all three $\\le x$, independent). Its density is the slope, $f(x)=F'(x)=3x^2$ (Step 3). A narrow window of width $h$ has probability about $f(x)\\,h$, so the ratio is</p>
-    <div class="eqbox">$$\\frac{f(0.9)\\,h}{f(0.5)\\,h}=\\frac{3(0.81)}{3(0.25)}=\\frac{2.43}{0.75}=3.24.$$</div>
-    <p>Each exact score has probability 0, so the question can only be asked about windows — and densities are exactly what compare them.</p>`);},snapTo(g,0.03));
-  setHints([`The best of three is ≤ x when all three are: F(x) = x³. The density is its slope, f(x) = F′(x). A narrow window of width h near x has probability about f(x)·h, so compare f(0.9) with f(0.5).`,`f(x) = 3x², so f(0.9)/f(0.5) = 2.43/0.75 = 3.24.`]);
+    <p>The best of three is at most $x$ when all three are: $F(x)=x^3$. Its density is the slope, $f(x)=F'(x)=3x^2$ (Step 2). A short range of width $h$ near $x$ has probability about $f(x)\\,h$, so the ratio tends to</p>
+    <div class="eqbox">$$\\frac{f(0.9)}{f(0.5)}=\\frac{3(0.81)}{3(0.25)}=\\frac{2.43}{0.75}=3.24.$$</div>
+    <p>No single score has positive probability, so the comparison only makes sense for ranges — and densities are what compare them.</p>`);},snapTo(g,0.03));
+  setHints([`All three at most x: F(x) = x³. The density is its slope, f(x) = F′(x). A short range of width h near x has probability about f(x)·h, so compare f(0.9) with f(0.5).`,`f(x) = 3x², so f(0.9)/f(0.5) = 2.43/0.75 = 3.24.`]);
 }
 function p3_mean(){
   stage.innerHTML=`<div class="card"><h2>The mean of a continuous variable</h2>
-    <p>Back to beat 2's score $M=\\max(U_1,U_2)$, with density $f(x)=2x$ on $[0,1]$. In Module 3 the mean was a sum, $\\sum_k k\\,P(X=k)$: each value times its probability. But $M$ has no list of values — every exact score has probability $0$ — so that sum has nothing to add up. <b>What is the average score, and how spread out are the scores?</b></p>
+    <p>Back to beat 2's score $M=\\max(U_1,U_2)$, with density $f(x)=2x$ on $[0,1]$. In Module 3 the mean was a sum, $\\sum_k k\\,P(X=k)$: each value times its probability. But $M$ has no list of values — every exact score has probability $0$ — so that sum has nothing to add up. Beat 2 reached $M$ as the limit of scores on a finer and finer grid; the mean takes the same route. <b>What is the average score, and how spread out are the scores?</b></p>
     <p><b>The picture.</b> Round each score <em>down</em> to a grid of width $h$: with $h=0.1$, a score of $0.637$ becomes $0.6$. The rounded score takes only a few values, so Module 3 can average it. The bars show each grid value's probability per unit width; once you have worked the problems, a gold marker will sit at the rounded score's mean, the readouts will show the rounded means, and the button will average 10,000 actual scores. For now, look at how the bars approach the curve as $h$ shrinks.</p>
     <canvas id="cvm4" width="640" height="270"></canvas>
     <div class="seg" id="segmh" style="margin-top:7px"></div>
