@@ -4505,7 +4505,7 @@ const GD=[
  {t:'\\bar X_n=\\tfrac1nS_n\\ \\Rightarrow\\ \\operatorname{SD}(\\bar X_n)=\\frac\\sigma{\\sqrt n}',w:'Scaling by 1/n scales the SD by 1/n.',bad:[{t:'\\operatorname{SD}(\\bar X_n)=\\frac\\sigma n',w:'The total’s SD is √n σ; dividing by n leaves σ/√n.'}]}],
  fill:{s:1,q:'25 independent days, each with variance 4 (in %²). Variance of the 25-day total?',a:{num:100}},
  check:[{q:'Daily returns have SD 2%. SD of the 100-day average, in %?',a:{num:0.2,pct:1}},
-  {q:'Daily Sharpe ratio 0.1 on independent days. Over 252 days?',a:{num:0.1*Math.sqrt(252),tol:0.01}}]},
+  {q:'Sharpe ratio = mean ÷ SD. Daily Sharpe 0.1 on independent days: Sharpe over 252 days?',a:{num:0.1*Math.sqrt(252),tol:0.01}}]},
 {id:'binommv',mod:'p2',b:9,t:'Binomial mean and variance',ask:'E[X]\\text{ and }\\operatorname{Var}(X)\\text{ for }X=\\#\\text{successes in }n=\\ ?',goal:'E[X]=np,\\ \\ \\operatorname{Var}(X)=np(1-p)',pre:['linearity','varsum'],
  hook:'Binomial = sum of n Bernoullis: linearity adds the p’s to np, independence adds the p(1−p)’s to np(1−p).',
  steps:[
@@ -4573,7 +4573,7 @@ const GV=[
 {id:'g13',type:'gut',d:'poissonmv',q:'A count’s variance is 5 times its mean. Poisson model?',o:['Fits','Doesn’t fit'],a:1,why:'A Poisson count has variance = mean; variance far above it signals clustering.'},
 {id:'e1',type:'est',d:'birthday',q:'A year with 1,000,000 days: about how many people for a 50% chance of a shared birthday?',a:1177,why:'$k\\approx1.18\\sqrt n=1.18\\times1000$.'},
 {id:'e2',type:'est',d:'birthday',q:'32-bit hashes: about how many items before a collision is 50% likely?',a:77163,why:'$1.18\\sqrt{2^{32}}=1.18\\times65536$.'},
-{id:'e3',type:'est',d:'sqrtn',q:'Daily Sharpe ratio 0.08, independent days. Annual Sharpe (252 days)?',a:0.08*Math.sqrt(252),why:'Mean grows like $n$, SD like $\\sqrt n$: multiply by $\\sqrt{252}\\approx15.9$.'},
+{id:'e3',type:'est',d:'sqrtn',q:'Sharpe ratio = mean ÷ SD. Daily Sharpe 0.08 on independent days: annual Sharpe (252 days)?',a:0.08*Math.sqrt(252),why:'Mean grows like $n$, SD like $\\sqrt n$: multiply by $\\sqrt{252}\\approx15.9$.'},
 {id:'e4',type:'est',d:'derange',q:'Probability that a shuffled 52-card deck has no card in its original position?',a:Math.exp(-1),abs:1,why:'$\\sum_j(-1)^j/j!\\approx e^{-1}\\approx0.368$.'},
 {id:'e5',type:'est',d:'binommv',q:'10,000 fair coin tosses: typical deviation (SD) of the head count from 5,000?',a:50,why:'$\\sqrt{np(1-p)}=\\sqrt{2500}=50$.'},
 {id:'e6',type:'est',d:'geom',q:'A 1-in-1000 lottery ticket each week: expected weeks until the first win?',a:1000,why:'Geometric mean wait $\\frac1p$.'},
@@ -4616,7 +4616,7 @@ const GV=[
 {id:'e9',type:'est',d:'inclexcl',q:'How many of the numbers 1–1000 are divisible by 2, 3 or 5?',a:734,why:'$500+333+200-166-100-66+33=734$.'},
 {id:'f13',type:'fal',d:'ordered',q:'There are $8\\times8\\times8$ ways to award gold, silver and bronze among 8 runners.',a:false,why:'No runner can win twice: $8\\cdot7\\cdot6=336$.'},
 {id:'f14',type:'fal',d:'choose',q:'$\\binom{10}3=\\binom{10}7$.',a:true,why:'Choosing the 3 who are in is choosing the 7 who are out.'},
-{id:'c1',type:'case',d:'sqrtn',q:'Daily mean return 0.05%, daily SD 1%, independent days. Annualized Sharpe (252 days)?',a:{num:0.05*Math.sqrt(252),tol:0.005},why:'$\\frac{0.05}{1}\\sqrt{252}\\approx0.79$.'},
+{id:'c1',type:'case',d:'sqrtn',q:'Sharpe ratio = mean return ÷ SD of return. Daily mean 0.05%, daily SD 1%, independent days. Annualized Sharpe (252 days)?',a:{num:0.05*Math.sqrt(252),tol:0.005},why:'$\\frac{0.05}{1}\\sqrt{252}\\approx0.79$.'},
 {id:'c2',type:'case',d:'sqrtn',q:'Daily returns have SD 1.5%. Typical error of the mean estimated from 225 days, in %?',a:{num:0.1,pct:1},why:'$\\frac{1.5}{\\sqrt{225}}=0.1$.'},
 {id:'c3',type:'case',d:'binommv',q:'500 trades, each a win with $p=0.52$. SD of the win count? (one decimal)',a:{num:Math.sqrt(500*0.52*0.48),tol:0.05},why:'$\\sqrt{np(1-p)}=\\sqrt{124.8}\\approx11.2$.'},
 {id:'c4',type:'case',d:'mutual',q:'A 1% chance of a margin call each day, independent. $P(\\text{at least one in 20 days})$?',a:{num:1-Math.pow(0.99,20),tol:0.002},why:'$1-0.99^{20}\\approx0.182$.'},
@@ -4893,16 +4893,20 @@ function gNudge(id){const s=G.d[id];if(!id||!s||!s.n)return;s.S=Math.max(0.2,s.S
 
 /* ---------- the feed ---------- */
 const GVW={gut:1,est:.7,sim:.6,fal:1,tool:1,case:.8,hook:1.1};
+/* a variety or hook card only appears once its derivation has been passed at least once in the game */
+const gPrimed=id=>{const s=G.d[id];return !!(s&&s.ok>0);};
+function gVarPool(){const hooks=GH.filter(h=>gReached(h[0],h[1])&&(h[2]?gPrimed(h[2]):GD.some(d=>d.mod===h[0]&&d.b>=h[1]&&gPrimed(d.id)))).map(h=>({id:'h'+GH.indexOf(h),type:'hook',h}));
+  return GV.filter(c=>gDReached(GDI[c.d])&&gPrimed(c.d)).concat(hooks);}
 function gNextCard(){let R=GD.filter(gDReached);
   const ri=GSESS.lastRetry?-1:GSESS.retry.findIndex(r=>r.after<=GSESS.n);GSESS.lastRetry=false;if(ri>=0){GSESS.lastRetry=true;const r=GSESS.retry.splice(ri,1)[0];return {kind:'ladder',d:r.d,lv:gSt(r.d).lv,retry:1};}
-  const ladder=R.length&&(GSESS.lastType==='v'?Math.random()<0.65:Math.random()<0.5);
+  let pool=gVarPool(),fresh=pool.filter(c=>!G.recent.includes(c.id));if(pool.length&&!fresh.length){G.recent=[];fresh=pool;}
+  const types=[...new Set(fresh.map(c=>c.type))].filter(t=>t!==GSESS.lastVType);
+  const ladder=R.length&&(!types.length||(GSESS.lastType==='v'?Math.random()<0.65:Math.random()<0.5));
   if(ladder){if(R.length>1)R=R.filter(d=>d.id!==GSESS.lastD);const due=R.filter(d=>gIsDue(d.id)).sort((a,b)=>gR(a.id)-gR(b.id)),nw=R.filter(d=>!(G.d[d.id]&&G.d[d.id].n));
     let d=due.length?gPick(due.slice(0,3)):nw.length?nw[0]:gPick(R.filter(x=>gSt(x.id).lv<6).concat(R));return {kind:'ladder',d:d.id,lv:gSt(d.id).lv};}
-  const hooks=GH.filter(h=>gReached(h[0],h[1])).map((h,i)=>({id:'h'+GH.indexOf(h),type:'hook',h}));
-  const pool=GV.filter(c=>gDReached(GDI[c.d])).concat(hooks).filter(c=>!G.recent.includes(c.id));
-  const types=[...new Set(pool.map(c=>c.type))].filter(t=>t!==GSESS.lastVType);if(!types.length)return gNextCardFallback(R);
+  if(!types.length)return gNextCardFallback(R);
   let tot=types.reduce((s,t)=>s+GVW[t],0),x=Math.random()*tot,ty=types[0];for(const t of types){x-=GVW[t];if(x<=0){ty=t;break;}}
-  const c=gPick(pool.filter(c=>c.type===ty));G.recent.push(c.id);if(G.recent.length>24)G.recent.shift();return {kind:'v',c,dir:Math.random()<0.5?'h2s':'s2h'};}
+  const c=gPick(fresh.filter(c=>c.type===ty));G.recent.push(c.id);if(G.recent.length>24)G.recent.shift();return {kind:'v',c,dir:Math.random()<0.5?'h2s':'s2h'};}
 function gNextCardFallback(R){G.recent=[];if(!R.length)return {kind:'none'};const d=gPick(R);return {kind:'ladder',d:d.id,lv:gSt(d.id).lv};}
 
 /* ---------- screens ---------- */
@@ -5073,7 +5077,7 @@ sim:(c,ctx)=>{ctx.body.innerHTML=`<p class="gprompt">${c.q}</p>${gOpts(c.o.map(g
     const step=()=>{for(let i=0;i<800&&n<N;i++){const v=f();acc+=v;acc2+=v*v;n++;}const m=acc/n,sd=Math.sqrt(Math.max(0,acc2/n-m*m)),val=c.sd?sd:m;
       box.innerHTML=`<div class="gsimv">${n.toLocaleString()} trials · ${c.mean||c.sd?val.toFixed(3):(val*100).toFixed(1)+'%'}</div><div class="pbar"><i style="width:${n/N*100}%"></i></div><p class="small">Formula: ${c.mean||c.sd?c.exact.toFixed(3):(c.exact*100).toFixed(1)+'%'}</p>`;
       if(n<N)gSimRun=requestAnimationFrame(step);else{gSimRun=null;ctx.done(ok,{note:ok?'good prediction':''});}};step();});},
-hook:(c,ctx,dir)=>{const h=c.h,pool=GH.filter(x=>x!==h&&gReached(x[0],x[1])),same=pool.filter(x=>x[0]===h[0]),others=gShuf(same.length>=2?same:pool).slice(0,2),all=gShuf([h].concat(others)),ci=all.indexOf(h);
+hook:(c,ctx,dir)=>{const h=c.h,met=GH.filter(x=>x!==h&&gReached(x[0],x[1])&&(!x[2]||gPrimed(x[2]))),pool=met.length>=2?met:GH.filter(x=>x!==h&&gReached(x[0],x[1])),same=pool.filter(x=>x[0]===h[0]),others=gShuf(same.length>=2?same:pool).slice(0,2),all=gShuf([h].concat(others)),ci=all.indexOf(h);
   const hi=GH.indexOf(h);if(dir==='h2s'){ctx.body.innerHTML=`<p class="small">Which step does this hook encode?</p>${gHookRow(hi,1)}${gOpts(all.map(x=>x[4]))}`;}
   else{ctx.body.innerHTML=`<p class="small">Which hook goes with this step?</p><p class="gprompt">${h[4]}</p>${gOpts(all.map(x=>GHX[GH.indexOf(x)][0]+' ⚓ '+gEsc(x[3])),'gh')}`;}
   renderMath(ctx.body);gBind(ctx.body);gChoose(ctx,null,ci,ok=>ctx.done(ok,{extra:dir==='h2s'?`<p class="small">${h[4]}</p>`:gHookRow(hi)}));}};
