@@ -4812,10 +4812,14 @@ function gDecorateHooks(root){root.querySelectorAll('em').forEach(em=>{const div
 
 /* ================= PROOF MAP: a feed of short cards over the course's core derivations =================
    Levels per derivation: 1 order the steps · 2 spot the wrong line · 3 next move · 4 fill a blanked step · 5 skeleton (question + hook + reasons) · 6 cold (question only).
-   A level rises after a correct card at most once per 8 hours (spacing); a miss drops it and brings the card back a few cards later. */
+   A level rises after a correct card once at least GLAG other cards have come between (in-session spacing), by at most GUPS new levels per proof
+   per day, and the step into Cold always waits for a new day. A pass that can't rise today is banked: the proof starts one level higher tomorrow.
+   A miss drops a level and brings the card back a few cards later. A proof passed today at its current level is not served again today, a proof
+   at Cold only when it is due, and each side card at most once a day, so the feed never loops. */
 const GKEY='prob_game_v2',DAY=864e5,GLV=['','Order the steps','Spot the wrong line','Next move','Fill the gap','Skeleton','Cold'];
 const GDI=Object.fromEntries(GD.map(d=>[d.id,d]));
-let G=null,GS={screen:'home'},GSESS={n:0,combo:0,retry:[],lastType:''},gameReturn=false,gSimRun=null;
+const GLAG=4,GUPS=2,gNewSess=()=>({n:0,combo:0,retry:[],lastType:'',seen:{},seenT:{}});
+let G=null,GS={screen:'home'},GSESS=gNewSess(),gameReturn=false,gSimRun=null;
 function gLoad(){try{G=JSON.parse(localStorage.getItem(GKEY));}catch(e){G=null;}
   if(!G||G.v!==2)G={v:2,d:{},pts:0,days:[],today:{date:'',n:0},recent:[],cold:{},lv6:1};
   if(!G.lv6){Object.values(G.d).forEach(s=>{if(s.n)s.lv=Math.min(6,s.lv+1);});G.lv6=1;gSave();}}
@@ -4882,15 +4886,24 @@ const gFmtAns=a=>a.num!==undefined?String(+a.num.toPrecision(4)):a.expr;
 function gSt(id){return G.d[id]||(G.d[id]={lv:1,S:0,last:0,up:0,n:0,ok:0,cold:0});}
 function gR(id){const s=G.d[id];if(!s||!s.n)return 0;return Math.pow(0.9,(Date.now()-s.last)/DAY/Math.max(s.S,0.05));}
 function gIsDue(id){const s=G.d[id];return !!(s&&s.n)&&gR(id)<0.9;}
-function gLadderDone(id,ok,clean,clv){const s=gSt(id),same=clv===undefined||clv===s.lv,now=Date.now(),gap=s.last?(now-s.last)/DAY:0;let msg='';
+/* in-session spacing: a proof comes back only after GLAG other cards, or after 5 minutes when nothing else is left */
+function gLagOK(id){const k=GSESS.seen[id];return k==null||GSESS.n-k>=GLAG||Date.now()-(GSESS.seenT[id]||0)>=3e5;}
+function gDoneToday(id){const s=G.d[id];return !!(s&&s.n&&s.passDay===gDay()&&s.passLv>=s.lv);}
+function gRoll(s){const t=gDay();if(s.upDay!==t){if(s.bank){s.lv=Math.min(6,s.lv+1);s.max=Math.max(s.max||1,s.lv);s.bank=0;}s.upDay=t;s.ups=0;}return s;}
+function gRollAll(){Object.values(G.d).forEach(s=>{if(s.n)gRoll(s);});}
+function gLadderDone(id,ok,clean,clv){const s=gRoll(gSt(id)),same=clv===undefined||clv===s.lv,now=Date.now(),gap=s.last?(now-s.last)/DAY:0,t=gDay(),lag=gLagOK(id);let msg='';
+  s.max=Math.max(s.max||1,s.lv);
   if(ok){s.S=s.n&&s.S?Math.min(365,Math.max(s.S,0.5)*(1+1.5*Math.min(1,gap/Math.max(s.S,0.5)))):1;s.ok++;
     if(s.lv===6&&clean)s.cold++;
-    if(clean&&same&&s.lv<6&&(!s.up||now-s.up>=8*36e5)){s.lv++;s.up=now;msg='Level up: '+GDI[id].t+' → '+s.lv+' · '+GLV[s.lv];}
-    else if(clean&&same&&s.lv<6)msg='Level '+(s.lv+1)+' opens after a break of a few hours — spacing is what makes it stick.';}
-  else{s.S=Math.max(0.2,(s.S||0.5)*0.3);if(s.lv>1&&same){s.lv--;s.up=now;msg='Back to level '+s.lv+' · '+GLV[s.lv]+'. It returns in a few cards.';}else msg='It returns in a few cards.';
-    if(!GSESS.retry.some(r=>r.d===id))GSESS.retry.push({d:id,after:GSESS.n+4});}
-  s.n++;s.last=now;gSave();return msg;}
-function gNudge(id){const s=G.d[id];if(!id||!s||!s.n)return;s.S=Math.max(0.2,s.S*0.6);if(!GSESS.retry.some(r=>r.d===id))GSESS.retry.push({d:id,after:GSESS.n+4});gSave();}
+    if(clean&&same&&!lag&&s.lv<6)msg='Level '+(s.lv+1)+' opens once a few other cards have come between.';
+    else if(clean&&same){s.passDay=t;s.passLv=s.lv;
+      if(s.lv<6){const re=s.lv<s.max,toCold=s.lv===5&&!re;
+        if(!toCold&&(re||s.ups<GUPS)){s.lv++;if(!re)s.ups++;s.max=Math.max(s.max,s.lv);msg='Level up: '+GDI[id].t+' → '+s.lv+' · '+GLV[s.lv];}
+        else{s.bank=1;msg='Passed. Tomorrow it starts at level '+(s.lv+1)+' · '+GLV[s.lv+1]+' — coming back after a break is what makes it stick.';}}}}
+  else{s.S=Math.max(0.2,(s.S||0.5)*0.3);s.bank=0;if(s.lv>1&&same){s.lv--;msg='Back to level '+s.lv+' · '+GLV[s.lv]+'. It returns in a few cards.';}else msg='It returns in a few cards.';
+    if(!GSESS.retry.some(r=>r.d===id))GSESS.retry.push({d:id,after:GSESS.n+GLAG});}
+  s.n++;s.last=now;GSESS.seen[id]=GSESS.n;GSESS.seenT[id]=now;gSave();return msg;}
+function gNudge(id){const s=G.d[id];if(!id||!s||!s.n)return;s.S=Math.max(0.2,s.S*0.6);if(!gDoneToday(id)&&!GSESS.retry.some(r=>r.d===id))GSESS.retry.push({d:id,after:GSESS.n+GLAG});gSave();}
 
 /* ---------- the feed ---------- */
 const GVW={gut:1,est:.7,sim:.6,fal:1,tool:1,case:.8,hook:1.1};
@@ -4898,17 +4911,24 @@ const GVW={gut:1,est:.7,sim:.6,fal:1,tool:1,case:.8,hook:1.1};
 const gPrimed=id=>{const s=G.d[id];return !!(s&&s.ok>0);};
 function gVarPool(){const hooks=GH.filter(h=>gReached(h[0],h[1])&&(h[2]?gPrimed(h[2]):GD.some(d=>d.mod===h[0]&&d.b>=h[1]&&gPrimed(d.id)))).map(h=>({id:'h'+GH.indexOf(h),type:'hook',h}));
   return GV.filter(c=>gDReached(GDI[c.d])&&gPrimed(c.d)).concat(hooks);}
-function gNextCard(){let R=GD.filter(gDReached);
+/* which proof to serve: a retry after a miss, then the most overdue, then one that has had a few cards' gap, then a new one in course order */
+function gLadderPick(R){const av=R.filter(d=>!gDoneToday(d.id)),played=d=>!!(G.d[d.id]&&G.d[d.id].n);
+  const due=av.filter(d=>gIsDue(d.id)&&gLagOK(d.id)).sort((a,b)=>gR(a.id)-gR(b.id));if(due.length)return gPick(due.slice(0,3));
+  const open=av.filter(d=>played(d)&&gLagOK(d.id)&&gSt(d.id).lv<6);if(open.length)return gPick(open);
+  const nw=av.filter(d=>!played(d));if(nw.length)return nw[0];return null;}
+/* proofs held back only by the in-session gap */
+const gWaiting=R=>R.filter(d=>G.d[d.id]&&G.d[d.id].n&&!gDoneToday(d.id)&&(gSt(d.id).lv<6||gIsDue(d.id))&&!gLagOK(d.id)).length;
+function gVToday(){const t=gDay();if(!G.vday||G.vday.date!==t)G.vday={date:t,ids:[]};return G.vday;}
+function gNextCard(){gRollAll();const R=GD.filter(gDReached);if(!R.length)return {kind:'none'};
   const ri=GSESS.lastRetry?-1:GSESS.retry.findIndex(r=>r.after<=GSESS.n);GSESS.lastRetry=false;if(ri>=0){GSESS.lastRetry=true;const r=GSESS.retry.splice(ri,1)[0];return {kind:'ladder',d:r.d,lv:gSt(r.d).lv,retry:1};}
-  let pool=gVarPool(),fresh=pool.filter(c=>!G.recent.includes(c.id));if(pool.length&&!fresh.length){G.recent=[];fresh=pool;}
-  const types=[...new Set(fresh.map(c=>c.type))].filter(t=>t!==GSESS.lastVType);
-  const ladder=R.length&&(!types.length||(GSESS.lastType==='v'?Math.random()<0.65:Math.random()<0.5));
-  if(ladder){if(R.length>1)R=R.filter(d=>d.id!==GSESS.lastD);const due=R.filter(d=>gIsDue(d.id)).sort((a,b)=>gR(a.id)-gR(b.id)),nw=R.filter(d=>!(G.d[d.id]&&G.d[d.id].n));
-    let d=due.length?gPick(due.slice(0,3)):nw.length?nw[0]:gPick(R.filter(x=>gSt(x.id).lv<6).concat(R));return {kind:'ladder',d:d.id,lv:gSt(d.id).lv};}
-  if(!types.length)return gNextCardFallback(R);
+  const vt=gVToday(),fresh=gVarPool().filter(c=>!vt.ids.includes(c.id));
+  let types=[...new Set(fresh.map(c=>c.type))];if(types.length>1)types=types.filter(t=>t!==GSESS.lastVType);
+  const d=gLadderPick(R.length>1?R.filter(x=>x.id!==GSESS.lastD):R)||gLadderPick(R);
+  const ladder=d&&(!types.length||(GSESS.lastType==='v'?Math.random()<0.65:Math.random()<0.5));
+  if(ladder)return {kind:'ladder',d:d.id,lv:gSt(d.id).lv};
+  if(!types.length)return {kind:'caught',wait:gWaiting(R)};
   let tot=types.reduce((s,t)=>s+GVW[t],0),x=Math.random()*tot,ty=types[0];for(const t of types){x-=GVW[t];if(x<=0){ty=t;break;}}
-  const c=gPick(fresh.filter(c=>c.type===ty));G.recent.push(c.id);if(G.recent.length>24)G.recent.shift();return {kind:'v',c,dir:Math.random()<0.5?'h2s':'s2h'};}
-function gNextCardFallback(R){G.recent=[];if(!R.length)return {kind:'none'};const d=gPick(R);return {kind:'ladder',d:d.id,lv:gSt(d.id).lv};}
+  const c=gPick(fresh.filter(c=>c.type===ty));vt.ids.push(c.id);gSave();return {kind:'v',c,dir:Math.random()<0.5?'h2s':'s2h'};}
 
 /* ---------- screens ---------- */
 function openGame(keep){view='game';footer.style.display='none';hintbox.className='hintbox';hintbox.innerHTML='';recallReturn=null;
@@ -4936,11 +4956,11 @@ const gTex=t=>t[0]==='§'?t.slice(1):'$\\displaystyle '+t+'$',gTexS=t=>t[0]==='�
 const gHook1=d=>{const i=d.hook?GH.findIndex(h=>h[3]===d.hook):-1;return i>=0?gHookRow(i):'';};
 
 /* ---------- home: the map ---------- */
-function gHome(){const td=gToday(),R=GD.filter(gDReached),due=R.filter(d=>gIsDue(d.id)).length,nw=R.filter(d=>!(G.d[d.id]&&G.d[d.id].n)).length;
+function gHome(){gRollAll();const td=gToday(),R=GD.filter(gDReached),due=R.filter(d=>gIsDue(d.id)).length,nw=R.filter(d=>!(G.d[d.id]&&G.d[d.id].n)).length;
   stage.innerHTML=`<div class="card"><div class="gtop"><h2 style="margin:0">Proof Map</h2><span class="gstreak" title="days in a row">🔥 ${gStreak()}</span></div>
     <div class="glit"><div class="pbar"><i style="width:${Math.min(100,td.n*10)}%"></i></div><span>Today ${td.n} / 10 cards · ${G.pts} pts · ${due} due · ${nw} new</span></div>
     <button class="btn primary gplaybtn" data-go="play">Play</button>
-    <p class="small" style="margin:10px 2px 0">A feed of short cards: rebuild the course’s proofs — down to the Calculus and Linear Algebra bedrock — with less and less help, plus gut checks, estimates, simulations and fallacies. Levels: 1 order the steps · 2 spot the wrong line · 3 next move · 4 fill the gap · 5 skeleton · 6 cold.</p></div>
+    <p class="small" style="margin:10px 2px 0">A feed of short cards: rebuild the course’s proofs — down to the Calculus and Linear Algebra bedrock — with less and less help, plus gut checks, estimates, simulations and fallacies. Levels: 1 order the steps · 2 spot the wrong line · 3 next move · 4 fill the gap · 5 skeleton · 6 cold. Each proof climbs up to two levels a day; cold always waits for a new day.</p></div>
     ${['bed','p0','p1','p2'].map(gModuleMap).join('')}
     <div class="card gfoot" data-go="saves">Saves, devices and reset ›</div>`;
   stage.querySelectorAll('[data-cold]').forEach(b=>b.onclick=()=>gColdStart(b.dataset.cold));}
@@ -4977,6 +4997,7 @@ function gNodeScr(){const d=GDI[GS.id],s=G.d[d.id],lv=s&&s.n?s.lv:0;
 
 /* ---------- a card: shared frame ---------- */
 function gCardScr(){const c=GS.card;if(c.kind==='none'){stage.innerHTML=`<div class="card">${gNav('')}<h2>Nothing to play yet</h2><p>Reach a few beats in the course first.</p></div>`;return;}
+  if(c.kind==='caught'){stage.innerHTML=`<div class="card">${gNav('')}<h2>All caught up${c.wait?'':' for today'}</h2><p>${c.wait?`${c.wait===1?'One proof you missed comes':c.wait+' proofs you missed come'} back in a few minutes (a gap is what makes the retry count). Everything else`:'Every proof you’ve reached'} has been played at its current level today, and you’ve seen every side card. The next levels open tomorrow: coming back after a break is what makes them stick.</p><p class="small">To keep going now, open any proof on the map and practise a level (it doesn’t change your level), or reach new beats in the course.</p><div class="gacts"><button class="btn primary" data-go="home">Back to the map</button></div></div>`;return;}
   if(GS.gold==null)GS.gold=Math.random()<1/9;
   const lbl=c.kind==='ladder'?gEsc(GDI[c.d].t)+' · L'+c.lv:({gut:'Gut check',est:'Estimate',sim:'Predict, then simulate',fal:'True or false',tool:'Which tool?',case:'Trading case',hook:'Hook'})[c.c.type];
   if(c.practice)GS.gold=false;
@@ -5113,7 +5134,7 @@ function gSavesScr(){stage.innerHTML=`<div class="card">${gNav('Saves')}<h2 styl
   <div class="gacts"><button class="btn ghost" id="gexp">Copy save code</button></div><div class="gin" style="margin-top:8px"><input id="gimp" placeholder="Paste a save code" autocomplete="off"><button class="btn primary" id="gimpb" style="flex:0 0 auto">Load</button></div><div class="miniout" id="gpm"></div></div>`;
   document.getElementById('grst1').onclick=()=>{document.getElementById('grst').innerHTML=`<p class="small" style="flex:1 1 100%;margin:0 0 4px;color:var(--bad)">This can’t be undone. Reset everything?</p><button class="btn ghost" id="grstn">Keep my progress</button><button class="btn primary" id="grsty" style="background:var(--bad);border-color:var(--bad)">Yes, reset</button>`;
     document.getElementById('grstn').onclick=()=>gGo('saves');
-    document.getElementById('grsty').onclick=()=>{try{localStorage.removeItem(GKEY);}catch(e){}G=null;gLoad();gSave();GSESS={n:0,combo:0,retry:[],lastType:''};gGo('home');gToast('Progress reset',true);};};
+    document.getElementById('grsty').onclick=()=>{try{localStorage.removeItem(GKEY);}catch(e){}G=null;gLoad();gSave();GSESS=gNewSess();gGo('home');gToast('Progress reset',true);};};
   document.getElementById('gexp').onclick=()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(G))));const fb=()=>{const i=document.getElementById('gimp');i.value=code;i.select();document.getElementById('gpm').className='miniout';document.getElementById('gpm').textContent='Copy the code from the box.';};try{navigator.clipboard.writeText(code).then(()=>gToast('Copied',true),fb);}catch(e){fb();}};
   document.getElementById('gimpb').onclick=()=>{const m=document.getElementById('gpm');try{const g=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('gimp').value.trim()))));if(g.v!==2)throw 0;G=g;gSave();m.className='miniout ok';m.textContent='Loaded.';}catch(e){m.className='miniout no';m.textContent='That code didn’t load.';}};}
 function gMenuCard(){const R=GD.filter(gDReached),due=R.filter(d=>gIsDue(d.id)).length;return `<div class="card gplay" id="gplay"><div class="mtop"><span class="mnum">Recall game</span><span class="mstat todo">${due?due+' due':'Play'}</span></div><div class="mtitle">Proof Map</div><div class="msub">A feed of short cards: rebuild the proofs with fading help, plus gut checks, estimates, simulations and fallacies. Pick it up instead of scrolling.</div></div>`;}
