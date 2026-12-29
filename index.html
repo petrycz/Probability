@@ -129,6 +129,7 @@
   .gplaybtn{width:100%;padding:16px;font-size:17px;}
   .gfoot{cursor:pointer;color:var(--accent);font-size:14px;padding:14px 15px;}
   .gmhead{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.gmhead>.btn{white-space:nowrap;flex:none;}
   .gmt2{font-weight:700;font-size:15px;}.gfocb{width:100%;margin-top:8px;padding:10px;font-size:14px;}
   .gfocus{font-size:12px;color:var(--accent);margin:2px 0 6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;}.gcoldb{padding:8px 12px;font-size:13px;flex:0 0 auto;}
   .gcoldl{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:4px;}
@@ -161,6 +162,39 @@
   .gcp{margin-top:10px;}
   .gres{margin-top:14px;font-weight:700;font-size:16px;}.gres.ok{color:var(--good);}.gres.no{color:var(--bad);}
 .gres.hold{color:var(--gold);}
+.gstory{border-left:3px solid var(--th,var(--accent));background:rgba(122,184,255,.06);border-radius:8px;padding:8px 10px;margin:0 0 10px;font-size:13.5px;line-height:1.45;color:var(--ink);}
+.gstory b{color:var(--th,var(--accent));}
+.gstory .gclamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;}
+.gstory .gclamp .gsfrom{display:inline;margin-left:4px;}
+.gline.gsq{font-size:13.5px;line-height:1.45;text-align:left;color:var(--ink);}
+.gstory .gsfrom,.gline .gsfrom{display:block;color:var(--muted);font-size:12px;margin-top:3px;}
+details.gstory summary{cursor:pointer;color:var(--th,var(--accent));font-weight:650;list-style:none;}
+details.gstory summary::-webkit-details-marker{display:none;}
+details.gstory summary span{color:var(--muted);font-weight:400;font-size:12px;margin-left:4px;}
+details.gstory[open] summary span{display:none;}
+details.gstory>div{margin-top:6px;}
+.gstitle{font-weight:750;font-size:17px;color:var(--th,var(--gold));margin:4px 0 8px;line-height:1.3;}
+.gsidea{font-size:13.5px;color:#c9d5e3;margin:0 0 8px;}
+.gline.gsline{border-left:3px solid var(--th);}
+.gschap{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin:14px 0 4px;}
+.gschain{margin:8px 0 0;padding-left:22px;font-size:13.5px;}
+.gschain li{margin:0 0 7px;}
+.gschain li b{color:var(--th);}
+.gschain li div{color:#b9c6d6;font-size:12.5px;}
+.gthl{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:12px;color:var(--muted);margin:8px 0 2px;}
+.gthl i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px;}
+.gsmap{position:relative;margin-top:8px;}
+.gsmap svg{position:absolute;left:0;top:0;pointer-events:none;}
+.gsrow{height:70px;padding:9px 0 0 60px;box-sizing:border-box;cursor:pointer;border-top:1px solid rgba(36,51,71,.6);}
+.gsrow:first-of-type{border-top:0;}
+.gsrow .t,.gsrow .f,.gsrow .n{position:relative;}
+.gsrow .t{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gsrow .f,.gsrow .n{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5;}
+.gsrow .n{color:#b9c6d6;}
+.gsrow.lock{opacity:.45;}
+.gsrow.ex{height:auto;padding-bottom:10px;}
+.gsrow.ex .n{white-space:normal;line-height:1.45;margin-top:2px;}
+.gsrow .n.i{color:var(--ink);}
 .gsym{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}
 .gsym button{flex:1 0 34px;padding:8px 0;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-family:var(--mono);font-size:15px;}
   .gnext{width:100%;margin-top:14px;padding:14px;font-size:16px;}
@@ -238,7 +272,7 @@ function scrollTop(){try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){}}
 function renderMath(el){try{if(window.renderMathInElement)renderMathInElement(el||stage,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});if(el&&el.closest&&el.closest('.card')&&stage.querySelector('.gnav'))gFitMath(el);}catch(e){}}
 /* Proof Map: keep each inline formula on one line when it fits the line width; let it break only when it can't fit at all */
 /* KaTeX fonts load lazily, so widths measured before they arrive are wrong: refit when fonts finish loading or the window resizes */
-function gRefit(){if(!stage.querySelector('.gnav'))return;stage.querySelectorAll('.katex[data-fit]').forEach(k=>{k.querySelectorAll('.katex-html>span:not(.base)').forEach(g=>{while(g.firstChild)g.before(g.firstChild);g.remove();});k.style.whiteSpace='';k.style.fontSize='';delete k.dataset.fit;});gFitMath(stage);}
+function gRefit(){if(!stage.querySelector('.gnav'))return;if(GS.screen==='story')setTimeout(gStoryDraw,0);stage.querySelectorAll('.katex[data-fit]').forEach(k=>{k.querySelectorAll('.katex-html>span:not(.base)').forEach(g=>{while(g.firstChild)g.before(g.firstChild);g.remove();});k.style.whiteSpace='';k.style.fontSize='';delete k.dataset.fit;});gFitMath(stage);}
 if(document.fonts){document.fonts.addEventListener('loadingdone',()=>setTimeout(gRefit,0));}
 let gRzT;window.addEventListener('resize',()=>{clearTimeout(gRzT);gRzT=setTimeout(gRefit,150);});
 function gFitMath(root){root.querySelectorAll('.katex').forEach(k=>{if(k.closest('.katex-display')||k.dataset.fit)return;k.dataset.fit=1;k.style.whiteSpace='nowrap';
@@ -4386,17 +4420,17 @@ const GD=[
  fill:{s:1,q:'Among the ordered selections of 4 from 10, how many times does each 4-set appear?',a:{num:24}},
  check:[{q:'Write the number of $k$-sets from $n$ items with factorials (no C).',a:{expr:'n!/(k!*(n-k)!)',vars:{n:[7,12,'i'],k:[1,6,'i']}}},
   {q:'5-card hands from a 52-card deck: how many?',a:{num:2598960}}]},
-{id:'binomprob',mod:'p0',b:9,t:'Binomial probability',ask:'§$n$ independent tosses, each heads with probability $p$: $P(k\\text{ heads})$ = ?',goal:'P(k\\text{ heads in }n)=\\binom nk p^k(1-p)^{n-k}',pre:['choose'],
+{id:'binomprob',mod:'p0',b:9,t:'Binomial probability',ask:'§$n$ tosses that don’t influence each other, each heads with probability $p$: $P(k\\text{ heads})$ = ?',goal:'P(k\\text{ heads in }n)=\\binom nk p^k(1-p)^{n-k}',pre:['choose'],
  hook:'Binary numbers get binomial counting.',
  steps:[
  {t:'§Fix one sequence of $n$ tosses with $k$ heads',w:'Look at one particular arrangement first.'},
- {t:'P(\\text{that sequence})=p^k(1-p)^{n-k}',w:'Independent tosses multiply: p for each head, 1 − p for each tail.',bad:[{t:'P(\\text{that sequence})=kp+(n-k)(1-p)',w:'Independent tosses multiply their probabilities; they don’t add.'}]},
+ {t:'P(\\text{that sequence})=p^k(1-p)^{n-k}',w:'A sequence’s probability is the product of its factors: p for each head, 1 − p for each tail.',bad:[{t:'P(\\text{that sequence})=kp+(n-k)(1-p)',w:'A sequence’s factors multiply; they don’t add.'}]},
  {t:'\\#\\{\\text{sequences with }k\\text{ heads}\\}=\\binom nk',w:'Choose which k of the n positions are heads.',key:1,bad:[{t:'\\#\\{\\text{sequences with }k\\text{ heads}\\}=\\frac{n!}{(n-k)!}',w:'The heads are identical, so the order of the chosen positions doesn’t matter: count k-sets.'}]},
  {t:'P(k\\text{ heads})=\\binom nk p^k(1-p)^{n-k}',w:'The sequences are disjoint and equally likely: count × probability.',bad:[{t:'P(k\\text{ heads})=p^k(1-p)^{n-k}',w:'That is one sequence; there are C(n, k) of them.'}]}],
  fill:{s:2,q:'How many sequences of 10 tosses have exactly 3 heads?',a:{num:120}},
  check:[{q:'A fair coin, 10 tosses. $P(\\text{exactly 5 heads})$?',a:{num:0.24609,tol:0.002}},
-  {q:'Each trade wins with $p=0.6$, independently. $P(\\text{exactly 3 wins in 5})$?',a:{num:0.3456,tol:0.002}}]},
-{id:'birthday',mod:'p0',b:11,t:'Birthday problem',ask:'§$k$ people, each birthday one of $n$ equally likely days, independently: $P(\\text{all }k\\text{ birthdays differ})\\approx$ ?',goal:'P(\\text{all }k\\text{ birthdays differ})\\approx e^{-k(k-1)/(2n)}',pre:['ordered'],
+  {q:'Each trade wins with $p=0.6$, and trades don’t influence each other. $P(\\text{exactly 3 wins in 5})$?',a:{num:0.3456,tol:0.002}}]},
+{id:'birthday',mod:'p0',b:11,t:'Birthday problem',ask:'§$k$ people, each birthday one of $n$ equally likely days, chosen separately for each person: $P(\\text{all }k\\text{ birthdays differ})\\approx$ ?',goal:'P(\\text{all }k\\text{ birthdays differ})\\approx e^{-k(k-1)/(2n)}',pre:['ordered'],
  hook:'P(no match) is a product of Taylor-approximated exponentials.',
  steps:[
  {t:'§Record the birthdays in order, person 1 to person $k$: $n^k$ equally likely lists',w:'Each person has n options, repeats allowed.'},
@@ -4425,7 +4459,7 @@ const GD=[
  hook:'P(no one gets their own letter) is inclusion–exclusion whose layers are 1/j!, the Taylor series of e⁻¹.',
  steps:[
  {t:'§$n$ letters go into $n$ envelopes in a random order; $A_i$ = letter $i$ lands in its own envelope. Then $P(\\text{none home})=1-P(A_1\\cup\\cdots\\cup A_n)$',w:'“None home” is the complement of the union; an event and its complement add to 1.'},
- {t:'P(\\text{letters }i_1,\\dots,i_j\\text{ home})=\\frac{(n-j)!}{n!}',w:'All n! orders are equally likely; with those j letters fixed, the other n − j go in any of (n − j)! orders.',bad:[{t:'P(j\\text{ given letters home})=\\frac1{n^j}',w:'Placements aren’t independent: once letter 1 is home, letter 2 has n − 1 envelopes left.'}]},
+ {t:'P(\\text{letters }i_1,\\dots,i_j\\text{ home})=\\frac{(n-j)!}{n!}',w:'All n! orders are equally likely; with those j letters fixed, the other n − j go in any of (n − j)! orders.',bad:[{t:'P(j\\text{ given letters home})=\\frac1{n^j}',w:'The placements interact: once letter 1 is home, letter 2 has n − 1 envelopes left.'}]},
  {t:'\\binom nj\\frac{(n-j)!}{n!}=\\frac{n!}{j!\\,(n-j)!}\\cdot\\frac{(n-j)!}{n!}=\\frac1{j!}',w:'Add over all C(n, j) groups of j letters; the factorials cancel.',key:1,bad:[{t:'\\binom nj\\frac{(n-j)!}{n!}=\\frac1{n^j}',w:'n!/(j!(n−j)!) · (n−j)!/n! = 1/j!.'}]},
  {t:'P(A_1\\cup\\cdots\\cup A_n)=\\frac1{1!}-\\frac1{2!}+\\frac1{3!}-\\cdots\\pm\\frac1{n!}',w:'Inclusion–exclusion for probabilities (all n! orders are equally likely, so divide each count by n!): add the singles, subtract the pairs, add the triples, …; each layer is the sum from the line above.',bad:[{t:'P(A_1\\cup\\cdots\\cup A_n)=\\frac1{1!}+\\frac1{2!}+\\cdots+\\frac1{n!}',w:'Inclusion–exclusion alternates the signs of the layers.'}]},
  {t:'P(\\text{none home})=1-\\frac1{1!}+\\frac1{2!}-\\cdots\\pm\\frac1{n!}\\to e^{-1}',w:'Subtract from 1. Taylor: eˣ = Σ xʲ/j!, so at x = −1 the full series is e^(−1); this is that series cut off at j = n.',bad:[{t:'P(\\text{none home})\\to0',w:'The alternating terms leave 1 − 1 + 1/2 − 1/6 + ⋯ = e^(−1) ≈ 0.368, not 0.'}]}],
@@ -4658,14 +4692,14 @@ const GV=[
 {id:'t1',type:'tool',d:'linearity',q:'Expected number of empty bins when 50 balls each land in a uniformly random one of 50 bins, independently.',o:['Indicators and linearity','Inclusion–exclusion','Binomial pmf','Geometric'],a:0,why:'Each bin’s indicator has $E=P(\\text{empty})=(49/50)^{50}$; add the 50 of them, dependent or not: about 18.2.'},
 {id:'t2',type:'tool',d:'mutual',q:'The chance that at least one of 30 independent servers fails.',o:['1 − P(none)','Add the 30 probabilities','Multiply the 30 failure probabilities','Bayes'],a:0,why:'“At least one” is the complement of “none”: $1-\\prod(1-p_i)$, with the product from independence.'},
 {id:'t3',type:'tool',d:'bayes',q:'$P(\\text{disease}\\mid\\text{positive})$, given the test’s hit rate, its false-positive rate and the base rate.',o:['Bayes','Total probability','Chain rule','Complement rule'],a:0,why:'Flip the conditional: prior × likelihood, divided by the total chance of a positive (summed over sick and healthy).'},
-{id:'t4',type:'tool',d:'derange',q:'A deck of $n$ cards is shuffled at random. The chance that no card ends in its original position.',o:['Inclusion–exclusion','Linearity','Multiply independent misses','Union bound'],a:0,why:'Let $A_i$ = card $i$ stays home; inclusion–exclusion over the $A_i$ gives $\\sum_j(-1)^j/j!\\to e^{-1}$.'},
+{id:'t4',type:'tool',d:'derange',q:'A deck of $n$ cards is shuffled at random. The chance that no card ends in its original position.',o:['Inclusion–exclusion','Linearity','Multiply each card’s chance of missing','Union bound'],a:0,why:'Let $A_i$ = card $i$ stays home; inclusion–exclusion over the $A_i$ gives $\\sum_j(-1)^j/j!\\to e^{-1}$.'},
 {id:'t5',type:'tool',d:'sqrtn',q:'SD of the average of 100 independent daily returns, given the daily SD.',o:['√n law','Var(aX) = a²Var X alone','Linearity alone','Union bound'],a:0,why:'The variance of a sum of independent days adds, so the SD of the average is $\\sigma/\\sqrt{100}=\\sigma/10$.'},
 {id:'t6',type:'tool',d:'geom',q:'Each trade loses with the same chance $p$, independently. The number of trades up to and including the first loss.',o:['Geometric','Binomial','Poisson','Bernoulli'],a:0,why:'Independent tries with a fixed chance, counted up to the first success (here, the first loss): geometric.'},
 {id:'t7',type:'tool',d:'poisson',q:'Number of server crashes in a month, knowing only the average rate (2 per month). Crashes are rare and independent.',o:['Poisson','Binomial','Geometric','Bernoulli'],a:0,why:'Rare, independent events with a known average rate: a binomial with large $n$ and small $p$, i.e. Poisson with $\\lambda=2$.'},
 {id:'t8',type:'tool',d:'monty',q:'Monty Hall: you pick door 1. The host knows where the car is and always opens a goat door you didn’t pick (at random if he can open either). He opens door 3. The chance the car is behind door 2 now.',o:['Bayes with the host’s likelihoods','Equal chances for the doors left','Total probability','Chain rule'],a:0,why:'Each door starts at ⅓, and equal priors cancel. The host’s chance of opening door 3: car at 1: ½, car at 2: 1, car at 3: 0. So $P(\\text{car at 2})=\\frac{1}{\\frac12+1+0}=\\frac23$.'},
 {id:'t9',type:'tool',d:'total',q:'Overall defect rate, given each of two machines’ defect rate and its share of total output.',o:['Total probability','Bayes','Chain rule','Plain (unweighted) average of the two rates'],a:0,why:'Split by machine and weight each defect rate by its share: $\\sum P(\\text{machine})\\,P(\\text{defect}\\mid\\text{machine})$.'},
 {id:'t10',type:'tool',d:'birthday',q:'The chance of some shared birthday among 50 people, with 365 equally likely birthdays.',o:['Complement: 1 − P(all differ)','Add the pair probabilities','Multiply the pair probabilities','Binomial pmf'],a:0,why:'$1-P(\\text{all differ})$, where $P(\\text{all differ})=\\prod_j(1-\\frac j{365})\\approx e^{-k(k-1)/730}$.'},
-{id:'t11',type:'tool',d:'binomprob',q:'The chance of exactly 7 heads in 12 independent tosses of a coin with heads probability $p$.',o:['C(12,7) p⁷ (1−p)⁵','12!/5! · p⁷ (1−p)⁵','Poisson','Geometric'],a:0,why:'Choose which 7 tosses are heads in $\\binom{12}7$ ways; each such sequence has chance $p^7(1-p)^5$. $12!/5!$ would count ordered picks.'},
+{id:'t11',type:'tool',d:'binomprob',q:'The chance of exactly 7 heads in 12 tosses of a coin with heads probability $p$, the tosses not influencing each other.',o:['C(12,7) p⁷ (1−p)⁵','12!/5! · p⁷ (1−p)⁵','Poisson','Geometric'],a:0,why:'Choose which 7 tosses are heads in $\\binom{12}7$ ways; each such sequence has chance $p^7(1-p)^5$. $12!/5!$ would count ordered picks.'},
 {id:'t12',type:'tool',d:'odds',q:'Update the odds of a hypothesis $H$ with three pieces of evidence that are independent given $H$ and also given not-$H$.',o:['Add the log likelihood ratios','Multiply the posteriors','Average the probabilities','Add the probabilities'],a:0,why:'Given $H$ and given not-$H$ the evidence is independent, so the likelihood ratios multiply, and their logs add to the prior log-odds.'},
 {id:'t13',type:'tool',d:'ordered',q:'Ways to seat 5 of 8 people in a row of 5 chairs.',o:['8!/3!','C(8,5)','8⁵','5!'],a:0,why:'The chairs are distinct, so order matters and nobody repeats: $8\\cdot7\\cdot6\\cdot5\\cdot4=8!/3!$.'},
 {id:'t14',type:'tool',d:'choose',q:'Ways to pick a 5-person team from 12, no roles.',o:['C(12,5)','12!/7!','12⁵','5!'],a:0,why:'No roles, so order doesn’t matter: $12!/7!$ ordered picks, divided by the $5!$ orders of each team, is $\\binom{12}5$.'},
@@ -4728,6 +4762,155 @@ const GH=[
 ['p2',12,'poisson','Poisson = binomial gone rare: neighbour ratios → λ/(k+1), P(0) = (1−λ/n)ⁿ → e^(−λ).','The Poisson limit of binomial$(n,\\lambda/n)$ as $n\\to\\infty$ (the mean $\\lambda=np$ held fixed; $P(k)=P(X=k)$): $P(0)=(1-\\frac\\lambda n)^n\\to e^{-\\lambda}$, and each ratio $\\frac{P(k+1)}{P(k)}\\to\\frac\\lambda{k+1}$.']
 ];
 /* Steps that don't build on the line right above them (step index → steps it needs); every other step needs the previous one. */
+
+/* ---------- the story: why each topic exists ----------
+   Each topic (node) exists because an earlier one left a problem open (need) and it answers it (idea).
+   from[0] is the topic it grows out of; further entries are other topics it combines. th = thread (lane). gd = proofs that carry it.
+   tools = Calculus / Linear Algebra results borrowed here, with what they're borrowed for. */
+const GTH={chance:{t:'What a probability is',c:'#7ab8ff'},count:{t:'Counting',c:'#e8b84b'},evid:{t:'Learning from evidence',c:'#3fb98f'},indep:{t:'Independence and zooming in',c:'#b58cff'},rv:{t:'Random numbers',c:'#ff9a62'},dist:{t:'Named distributions',c:'#4fd1c5'}};
+const GTHO=['chance','count','evid','indep','rv','dist'];
+const GSTORY=[
+{id:'share',th:'chance',mod:'p0',b:0,t:'Probability as a long-run share',from:[],
+ need:'A die roll, a trade, the next block on a blockchain: results that aren’t fixed in advance, yet you have to act on them. What number says how likely an event is?',
+ idea:'Repeat the experiment: the share of trials on which $A$ happens, $n_A/n$, settles at a number. That number is $P(A)$.'},
+{id:'where',th:'chance',mod:'p0',b:1,t:'Where the probability sits',from:['share'],gd:['coords'],
+ need:'A probability is a share of trials, but outcomes come in different shapes: a list (tosses until a head), a line (a waiting time), a plane (two coordinates). How do you add up probability on each, and what happens when you relabel the plane?',
+ idea:'List: add the outcomes’ probabilities (a series). Line: the area under a density (an integral). Plane: the volume under a density (a double integral). Relabel by a linear map $A$: areas stretch by $|\\det A|$, so the density divides by $|\\det A|$.',
+ tools:[['geoseries','a list’s probabilities, like $(\\frac12)^k$ for the first head on toss $k$, must add up to 1'],['integral','on a line, a probability is the area under the density'],['det','a linear map stretches every area by $|\\det A|$, so the density has to shrink by the same factor']]},
+{id:'equal',th:'chance',mod:'p0',b:3,t:'Equally likely outcomes',from:['share'],
+ need:'Reading a share off thousands of trials is slow. When the outcomes are symmetric, like the 36 cells of two dice, can you get it without rolling?',
+ idea:'Each equally likely outcome gets the same share: $P(A)=|A|/|\\Omega|$. But only in a space whose outcomes really are equally likely: the 36 ordered cells, not the 21 results of two identical dice.'},
+{id:'events',th:'chance',mod:'p0',b:4,t:'Events: not, and, or',from:['equal'],
+ need:'Questions combine with not, and, or: “at least one six”, “neither die is even”. How do you work with combined questions?',
+ idea:'Each word is a set operation: $A^c$, $A\\cap B$, $A\\cup B$. De Morgan: $(A\\cup B)^c=A^c\\cap B^c$ and $(A\\cap B)^c=A^c\\cup B^c$.'},
+{id:'partition',th:'chance',mod:'p0',b:5,t:'Events from a number: the sum',from:['equal'],
+ need:'Most questions about two dice are about one number, the sum. Are its 11 values 11 equally likely outcomes?',
+ idea:'No: each value is an event, an anti-diagonal of 1 to 6 cells. The 11 events don’t overlap and cover all 36 cells (a partition), so their probabilities add to exactly 1.'},
+{id:'axioms',th:'chance',mod:'p0',b:6,t:'The three rules',from:['equal'],gd:['unionrule'],
+ need:'Most probabilities don’t come from equally likely outcomes: a loaded die, a waiting time, a stock closing up. What still holds for all of them?',
+ idea:'Every probability is at least 0, the total is 1, and disjoint events add. Everything else follows, e.g. $P(A\\cup B)=P(A)+P(B)-P(A\\cap B)$.'},
+{id:'stages',th:'count',mod:'p0',b:7,t:'Counting by stages',from:['equal'],gd:['ordered'],
+ need:'$P(A)=|A|/|\\Omega|$ needs two counts, but most sample spaces are far too big to draw: passwords, shuffled decks. How do you count them?',
+ idea:'Build each outcome in stages and multiply the options at each stage. With no repeats, $k$ picks from $n$ give $n(n-1)\\cdots(n-k+1)$ ordered selections.'},
+{id:'choose',th:'count',mod:'p0',b:8,t:'Combinations',from:['stages'],gd:['choose'],
+ need:'Many counts ignore order: a poker hand, a committee, which tosses were heads. Ordered counting counts each of them many times over.',
+ idea:'Each set of $k$ items appears $k!$ times among the ordered selections, so divide: $\\binom nk=\\frac{n!}{k!\\,(n-k)!}$.'},
+{id:'binom',th:'count',mod:'p0',b:9,t:'Tosses as sets of positions',from:['choose'],gd:['binomprob'],
+ need:'Toss a coin $n$ times: how likely are exactly $k$ heads? Listing all $2^n$ sequences is hopeless.',
+ idea:'A sequence is the set of positions of its heads, so $\\binom nk$ sequences have $k$ heads; with heads probability $p$, each has chance $p^k(1-p)^{n-k}$.'},
+{id:'which',th:'count',mod:'p0',b:10,t:'Which space to count in',from:['choose','equal'],
+ need:'There are six ways to count (ordered all $n$, ordered $k$ of $n$, unordered $k$ of $n$, each with or without repeats), and they give different numbers. Which one does $P(A)=|A|/|\\Omega|$ need?',
+ idea:'Ordered draws are equally likely. Unordered without repeats is a safe shortcut: each set is $k!$ sequences, which cancels. With repeats it is not: three dice give 56 results worth 6, 3 or 1 sequences each.'},
+{id:'birthday',th:'count',mod:'p0',b:11,t:'Birthday problem: early collisions',from:['stages'],gd:['birthday'],
+ need:'How many people, or random IDs, before two match? The “all different” count is an ordered selection, but its product of many near-1 factors hides how fast it falls.',
+ idea:'With $k$ people and $n$ equally likely days, the all-different product has factors $1-\\frac jn$ for $j=1,\\dots,k-1$. Each is about $e^{-j/n}$, so the product is about $e^{-k(k-1)/(2n)}$: matches become likely once $k$ is of order $\\sqrt n$ (23 for 365 days).',
+ tools:[['taylor','turns each near-1 factor $1-x$ into $e^{-x}$, so the whole product becomes one exponential']]},
+{id:'inclexcl',th:'chance',mod:'p0',b:12,t:'Inclusion–exclusion',from:['axioms'],gd:['inclexcl'],
+ need:'The union rule handles two events. With three or more, the overlaps overlap each other. How do you get the size of a union?',
+ idea:'Add the singles, subtract the pairs, add the triples, and so on: an element lying in $m$ of the sets is counted $1-(1-1)^m=1$ time.'},
+{id:'derange',th:'chance',mod:'p0',b:13,t:'Derangements',from:['inclexcl'],gd:['derange'],
+ need:'$n$ letters go into their $n$ envelopes at random. How likely is it that no letter lands in its own? “None” is the complement of a union of $n$ overlapping events.',
+ idea:'Inclusion–exclusion: the layer with $j$ letters home totals $\\frac1{j!}$, so $P(\\text{none})=\\sum_j\\frac{(-1)^j}{j!}\\to e^{-1}\\approx0.368$, almost whatever $n$ is.',
+ tools:[['taylor','recognises $\\sum_j\\frac{(-1)^j}{j!}$ as the series of $e^{-1}$']]},
+{id:'cond',th:'evid',mod:'p1',b:1,t:'Conditional probability',from:['share','equal'],
+ need:'Until now every probability was fixed before you learned anything. Then a hint arrives (“the sum is 8”) and rules outcomes out. How does the probability change?',
+ idea:'Zoom into what you know: $P(A\\mid B)=\\frac{P(A\\cap B)}{P(B)}$, the share of $A$ inside the smaller world $B$.'},
+{id:'chain',th:'evid',mod:'p1',b:2,t:'The multiplication rule',from:['cond'],gd:['chain'],
+ need:'Experiments often run in stages: draw a card, then another, and the second draw’s chances depend on the first. How likely is it that both are aces?',
+ idea:'Rearrange the definition: $P(A\\cap B)=P(A)\\,P(B\\mid A)$, a share of a share, and chain it link by link.'},
+{id:'total',th:'evid',mod:'p1',b:3,t:'Total probability',from:['chain','partition'],gd:['total'],
+ need:'The multiplication rule gives one path, like “an up day, then a win”. But a win can come on up, flat or down days. You know the win rate on each kind of day and how common each kind is: what is the overall win rate?',
+ idea:'Split into scenarios, weight each rate by its scenario’s probability and add: $P(A)=\\sum_i P(B_i)\\,P(A\\mid B_i)$. Not the plain average.'},
+{id:'bayes',th:'evid',mod:'p1',b:4,t:'Bayes’ theorem',from:['total','chain'],gd:['bayes'],
+ need:'Total probability goes from cause to evidence: from the positive rates among sick and healthy people it gives the overall positive rate. A patient has the evidence and wants the cause. 1% are sick; the test is positive for 90% of sick and 9% of healthy people. Given a positive, how likely is sickness?',
+ idea:'Start from the definition, $P(\\text{sick}\\mid+)=\\frac{P(\\text{sick}\\cap+)}{P(+)}$: the top is $P(\\text{sick})\\,P(+\\mid\\text{sick})$ (multiplication rule), the bottom is total probability. Only about 9%: the healthy group is 99 times larger.'},
+{id:'update',th:'evid',mod:'p1',b:5,t:'Updating with repeated evidence',from:['bayes'],
+ need:'A second positive test, then a third: how does the belief move with each result?',
+ idea:'Each posterior becomes the next prior. It relies on an assumption: the second test’s rates (0.9 for sick, 0.09 for healthy) don’t depend on the first result. The same result moves the probability by different amounts: 0.01, then 0.09, 0.50, 0.91.'},
+{id:'odds',th:'evid',mod:'p1',b:6,t:'Odds and the likelihood ratio',from:['update'],gd:['odds'],
+ need:'Every update needed the total-probability sum $P(+)$, the overall chance of a positive, in its denominator. Can you update without computing it?',
+ idea:'Divide Bayes for sick by Bayes for healthy and $P(+)$ cancels: posterior odds = prior odds × likelihood ratio, ×10 for each positive here.',
+ tools:[]},
+{id:'logodds',th:'evid',mod:'p1',b:7,t:'Log-odds: evidence adds up',from:['odds'],
+ need:'Each positive multiplies the odds by 10, yet the probability moved by 0.08, then 0.41. Is there a scale on which each result is one fixed step?',
+ idea:'Log-odds, $L=\\log_{10}(\\text{odds})$: each result adds the log of its likelihood ratio, +1 for a positive and −0.96 for a negative here.',
+ tools:[['logs','turns multiplying by likelihood ratios into adding fixed steps']]},
+{id:'indep',th:'indep',mod:'p1',b:8,t:'Independence',from:['update'],
+ need:'Evidence moves beliefs by different amounts. The extreme case is evidence that moves nothing, like a coin’s last toss for the next. When does learning that one event happened leave another’s probability unchanged?',
+ idea:'When $P(A\\mid B)=P(A)$, or equivalently $P(A\\cap B)=P(A)P(B)$. You can’t see it from the sets; you have to calculate.'},
+{id:'mutual',th:'indep',mod:'p1',b:9,t:'Independence of many events',from:['indep'],gd:['mutual'],
+ need:'Three events can pass the product test in every pair. Can two of them together still change the third’s chance?',
+ idea:'Yes: on two fair coins, $A$ = first is heads, $B$ = second is heads and $C$ = they match pass every pair, yet $A\\cap B$ forces $C$. So mutual independence needs every sub-collection to multiply. Then “none of $n$ tries” is a product: $P(\\text{at least one})=1-(1-p)^n$, with $p$ each try’s chance.'},
+{id:'condind',th:'indep',mod:'p1',b:10,t:'Conditional independence',from:['indep','update'],
+ need:'Updating assumed the second test’s rates don’t depend on the first result once you know sick or healthy. Yet across everyone, a positive first test makes a positive second likelier. How can both be true?',
+ idea:'Zoom into the sick, or into the healthy: there the tests are independent. The dependence ran only through the shared cause.'},
+{id:'explain',th:'indep',mod:'p1',b:11,t:'Explaining away',from:['condind'],
+ need:'Zooming in removed a dependence. Can zooming in create one between independent events?',
+ idea:'Rain and a timer sprinkler are independent, but once the grass is wet, learning the sprinkler ran makes rain less likely.'},
+{id:'simpson',th:'indep',mod:'p1',b:12,t:'Simpson’s paradox',from:['explain','total'],gd:['simpson'],
+ need:'Zooming in removed a link, then created one. Can it even reverse a comparison, so that an option is better in every group and worse overall?',
+ idea:'Yes: an overall rate is a weighted average of group rates, and an option whose trades sit mostly in the hard group gets dragged down.'},
+{id:'monty',th:'evid',mod:'p1',b:13,t:'Puzzles where intuition fails',from:['bayes'],gd:['monty'],
+ need:'Every event so far was handed to you ready-made. A host opens a goat door, two doors stay closed and it feels 50–50. What exactly did you learn?',
+ idea:'Model how the evidence was produced: the host never shows the car, so switching wins when your first pick was wrong, $\\frac23$. Likewise “at least one is a boy” ($\\frac13$) differs from “the older is a boy” ($\\frac12$), and conditioning follows information, not time.'},
+{id:'rv',th:'rv',mod:'p2',b:1,t:'Random variables and the pmf',from:['partition'],
+ need:'Modules 1–2 asked yes-or-no questions. Often you care about a number: the sum of two dice, a trade’s profit, the number of heads. How do you describe its probabilities?',
+ idea:'A random variable is a function on $\\Omega$; each $\\{X=k\\}$ is an event, and the pmf lists the $P(X=k)$.'},
+{id:'cdf',th:'rv',mod:'p2',b:2,t:'The cdf',from:['rv'],
+ need:'Many questions are “at most” questions: a loss of at most 500 dollars, a wait of at most 3 days. Each is a sum of pmf bars. Is there one function that gives all those sums at once?',
+ idea:'$F(x)=P(X\\le x)$, the running total of the bars. For the larger of two dice it beats the pmf: $M\\le m$ means both dice are, so $P(M\\le m)=(m/6)^2$.'},
+{id:'expect',th:'rv',mod:'p2',b:3,t:'Expectation',from:['rv'],
+ need:'A pmf is a whole list of numbers. You want one: what does a trade earn on average over many trades?',
+ idea:'Weight each value by its probability: $E[X]=\\sum_k k\\,p(k)$, the long-run average of the draws and the balance point of the pmf.'},
+{id:'variance',th:'rv',mod:'p2',b:4,t:'Variance',from:['expect'],gd:['var','varshort'],
+ need:'Two strategies can earn the same on average and feel completely different to trade. What single number measures how far results stray?',
+ idea:'The average squared distance from the mean, $\\operatorname{Var}X=E[(X-\\mu)^2]$. A shift leaves it alone, a stretch by $a$ multiplies it by $a^2$, and $\\operatorname{Var}X=E[X^2]-\\mu^2$.'},
+{id:'linear',th:'rv',mod:'p2',b:5,t:'Indicators and linearity',from:['expect','derange'],gd:['linearity'],
+ need:'Often the average is wanted but the pmf is hard: on average, how many letters land in their own envelope? Module 1 needed inclusion–exclusion just for “none”.',
+ idea:'Write the count as a sum of indicators, one per letter. $E[X+Y]=E[X]+E[Y]$ always, even when the indicators are dependent: $E[\\text{count}]=\\sum_i P(A_i)=n\\cdot\\frac1n=1$.',
+ tools:[['dot','$E$ is a probability-weighted sum, so it is linear in exactly the way a dot product is']]},
+{id:'varsum',th:'rv',mod:'p2',b:6,t:'Variance of a sum',from:['linear','variance'],gd:['varsum'],
+ need:'Averages always add. Does spread? $\\operatorname{Var}(X+X)=4\\operatorname{Var}X$, not $2\\operatorname{Var}X$, so something decides it.',
+ idea:'Expand the square of the summed deviations: $\\operatorname{Var}(X+Y)=\\operatorname{Var}X+\\operatorname{Var}Y+2\\operatorname{Cov}(X,Y)$. The cross term decides.'},
+{id:'indrv',th:'rv',mod:'p2',b:7,t:'Independent random variables',from:['varsum','indep'],
+ need:'For two independent coin-flip days the cross term came out 0. Does independence always remove it, and what does independence even mean for numbers?',
+ idea:'$X$ and $Y$ are independent when every pair of events $\\{X=x\\}$, $\\{Y=y\\}$ is. Then $E[XY]=E[X]\\,E[Y]$, so $\\operatorname{Cov}=0$ and variances add.'},
+{id:'sqrtn',th:'rv',mod:'p2',b:8,t:'The √n law',from:['indrv'],gd:['sqrtn'],
+ need:'A strategy trades many independent days. How does the spread of the total grow with the number of days $n$?',
+ idea:'Variances add, so the total’s SD is $\\sqrt n\\,\\sigma$ while its mean grows like $n\\mu$; the average of $n$ days has SD $\\sigma/\\sqrt n$.'},
+{id:'binommv',th:'dist',mod:'p2',b:9,t:'The binomial',from:['binom','sqrtn'],gd:['binommv'],
+ need:'The general tools are built: means add, and independent variances add. Now the variables that keep recurring, starting with counts: wins in 500 trades. Module 1 gave each value’s probability, but there are 501 values. Mean and spread without 501 terms?',
+ idea:'The count is a sum of $n$ independent indicators, each with mean $p$ and variance $p(1-p)$: mean $np$, variance $np(1-p)$.'},
+{id:'geom',th:'dist',mod:'p2',b:10,t:'The geometric',from:['binommv'],gd:['geom'],
+ need:'Turn the binomial around: instead of fixing the trials and counting successes, keep trying until the first success. How long do you wait on average?',
+ idea:'With $T$ = the trial of the first success and $q=1-p$: $P(T=k)=q^{k-1}p$. Subtracting $q$ times the mean’s series from itself collapses it: $E[T]=\\frac1p$.',
+ tools:[['geoseries','adds up the infinite list of waiting-time probabilities, so they total 1']]},
+{id:'memoryless',th:'dist',mod:'p2',b:11,t:'Memorylessness',from:['geom'],gd:['memoryless'],
+ need:'A scanner finds a trade setup with chance 0.2 a day, so the average wait is 5 days. Ten empty days have passed. Is a setup now “due”?',
+ idea:'No. With $T$ = the day of the first setup and $q=0.8$: $P(T>s+t\\mid T>s)=\\frac{q^{s+t}}{q^s}=P(T>t)$. The wait ahead never depends on the wait behind.'},
+{id:'poisson',th:'dist',mod:'p2',b:12,t:'The Poisson',from:['binommv'],gd:['poisson','poissonmv'],
+ need:'Often you know only the average count of rare events (“about 3 rejections a day”), not how many chances there were or each one’s tiny probability. Is the mean enough?',
+ idea:'Spread the mean $\\lambda$ over $n$ chances of $\\frac\\lambda n$ each and let $n$ grow: the binomial tends to $e^{-\\lambda}\\frac{\\lambda^k}{k!}$, with mean and variance both $\\lambda$.',
+ tools:[['deriv','$(1-\\frac\\lambda n)^n\\to e^{-\\lambda}$ gives the chance of no events'],['logpow','brings the exponent down: $\\ln(1-\\frac\\lambda n)^n=n\\ln(1-\\frac\\lambda n)$'],['taylor','$\\sum_k\\frac{\\lambda^k}{k!}=e^{\\lambda}$ makes the probabilities total 1 and gives the mean']]},
+{id:'cont',th:'rv',mod:'p3',b:1,t:'Continuous variables',from:['cdf','where'],
+ need:'Module 3’s tools need a list of values. A trade score, the larger of two signals, can be any number in $[0,1]$. Put the signals on finer and finer grids: what happens to the pmf and the cdf?',
+ idea:'Single bars shrink toward 0, but shrinking bars aren’t enough: squeeze every level into $[0,\\frac1n]$ and that shrinking range keeps all the probability, so the limit jumps at 0. Continuous means the limit cdf has no jumps, so every single value has probability 0. Bar ÷ spacing tends to the density $f=F\'$, and a short range of width $h$ near $x$ has probability about $f(x)\\,h$.',
+ tools:[['integral','the running sum of bar × spacing is a Riemann sum, so in the limit $P(a\\lt X\\le b)=F(b)-F(a)=\\int_a^b f(x)\\,dx$']]},
+{id:'contmean',th:'rv',mod:'p3',b:2,t:'The mean of a continuous variable',from:['cont','expect'],
+ need:'A discrete mean is the sum $\\sum_k k\\,p(k)$. With a density every single value has probability 0, so what replaces the sum, for the average and for the spread?',
+ idea:'Each thin bin near $x$ carries probability about $f(x)\\,h$, so the sums of $x\\,f(x)\\,h$ are Riemann sums that tend to $E[X]=\\int x\\,f(x)\\,dx$. The same sums give $E[X^2]=\\int x^2f(x)\\,dx$, and $\\operatorname{Var}X=E[X^2]-\\mu^2$.',
+ tools:[['integral','the Riemann sums of $x\\,f(x)\\,h$ tend to the integral $\\int x\\,f(x)\\,dx$']]}
+];
+/* a proof whose motive differs from its topic's */
+const GDWHY={
+ coords:'Relabel the outcomes in a plane by a linear map $A$: every probability must stay the same, so how must the density change?',
+ unionrule:'The rules only say that disjoint events add, but $A$ and $B$ usually overlap. What is $P(A\\cup B)$?',
+ var:'A fixed fee shifts every result and a bigger position stretches it. What happens to the variance?',
+ varshort:'Averaging $(X-\\mu)^2$ means subtracting $\\mu$ from every value first. Is there a route through $E[X^2]$ instead?',
+ bayes:'Tests give $P(E\\mid H)$, the chance of the evidence given the cause. You need $P(H\\mid E)$. How do you turn a conditional around?',
+ mutual:'“At least one of $n$ tries” is a union of $n$ overlapping events, and inclusion–exclusion needs a term for every group of them. Is there a shortcut?',
+ poissonmv:'The Poisson came from binomials whose mean $np$ was held at $\\lambda$. Does the limit keep that mean, and what is its spread?'};
+
 const GDEP={linearity:{1:[],2:[0],3:[1,2]},unionrule:{2:[],3:[1,2]},binomprob:{2:[0],3:[1,2]},derange:{1:[],2:[1],3:[2],4:[0,3]},coords:{1:[],2:[0,1]},bayes:{1:[],2:[0,1]},
  mutual:{2:[],3:[1,2]},linearity:{1:[],2:[0,1]},var:{3:[0]},memoryless:{1:[],2:[0,1]},poisson:{2:[0],3:[1,2]},poissonmv:{2:[0],3:[1,2]}};
 
@@ -4771,7 +4954,7 @@ const GDB=[
 {id:'taylor',mod:'bed',ext:{course:'calc',m:6},b:8,t:'Taylor series of eˣ',ask:'e^x=\\ ?\\ \\ \\text{(as a power series)}',goal:'e^x=\\sum_{n\\ge0}\\frac{x^n}{n!}',pre:[],hook:'',
  steps:[
  {t:'f(x)=c_0+c_1x+c_2x^2+\\cdots',w:'Write f as a power series.'},
- {t:'\\tfrac{d^n}{dx^n}x^k=k(k-1)\\cdots(k-n+1)\\,x^{k-n}\\ \\text{if }k\\ge n,\\ \\text{else }0',w:'Each derivative brings the power down and lowers it by one; a power below n is gone after n derivatives.',bad:[{t:'\\tfrac{d^n}{dx^n}x^k=k^n\\,x^{k-n}',w:'Each derivative brings down the current power: k, then k − 1, then k − 2, …'}]},
+ {t:'§$\\tfrac{d^n}{dx^n}x^k=k(k-1)\\cdots(k-n+1)\\,x^{k-n}$ if $k\\ge n$, else $0$',w:'Each derivative brings the power down and lowers it by one; a power below n is gone after n derivatives.',bad:[{t:'\\tfrac{d^n}{dx^n}x^k=k^n\\,x^{k-n}',w:'Each derivative brings down the current power: k, then k − 1, then k − 2, …'}]},
  {t:'f^{(n)}(0)=n!\\,c_n',w:'At x = 0 every term with k > n still has a factor x and vanishes; only k = n is left: n(n − 1)⋯1 · cₙ.',key:1,bad:[{t:'f^{(n)}(0)=c_n',w:'Differentiating xⁿ n times pulls down n(n − 1)⋯1 = n!.'}]},
  {t:'(e^x)^{(n)}=e^x\\ \\Rightarrow\\ c_n=\\frac{e^0}{n!}=\\frac1{n!}',w:'Take f = eˣ in the line above: every derivative of eˣ is eˣ, so n! cₙ = e⁰ = 1.',bad:[{t:'c_n=\\frac1n',w:'n! cₙ = 1, so cₙ = 1/n!.'}]},
  {t:'e^x=\\sum_{n\\ge0}\\frac{x^n}{n!}',w:'Put cₙ = 1/n! back into the series.',bad:[{t:'e^x=\\sum_{n\\ge0}n!\\,x^n',w:'n! cₙ = 1, so n! goes in the denominator.'}]}],
@@ -4891,6 +5074,7 @@ let G=null,GS={screen:'home'},GSESS=gNewSess(),gameReturn=false,gSimRun=null;
 function gLoad(){try{G=JSON.parse(localStorage.getItem(GKEY));}catch(e){G=null;}
   if(!G||G.v!==2)G={v:2,d:{},pts:0,days:[],today:{date:'',n:0},recent:[],cold:{},lv6:1};
   if(G.frz==null){G.frz=0;G.frozen=[];}
+  if(!G.sm)G.sm={};
   if(!G.lv6){Object.values(G.d).forEach(s=>{if(s.n)s.lv=Math.min(6,s.lv+1);});G.lv6=1;gSave();}}
 function gSave(){try{localStorage.setItem(GKEY,JSON.stringify(G));}catch(e){}}
 const gEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -4980,13 +5164,39 @@ function gLadderHold(id){const s=gRoll(gSt(id)),now=Date.now();s.S=Math.max(0.3,
 function gNudge(id){const s=G.d[id];if(!id||!s||!s.n)return;s.S=Math.max(0.2,s.S*0.6);if(!gDoneToday(id)&&!GSESS.retry.some(r=>r.d===id))GSESS.retry.push({d:id,after:GSESS.n+GLAG});gSave();}
 
 /* ---------- the feed ---------- */
-const GVW={gut:1,est:.7,sim:.6,fal:1,tool:1,case:.8,hook:1.1};
+/* ---------- story: lookups, why lines, story cards ---------- */
+const GSN=Object.fromEntries(GSTORY.map(n=>[n.id,n]));
+const GDNODE={},GTOOLUSE={};GSTORY.forEach(n=>{(n.gd||[]).forEach(id=>{if(!GDNODE[id])GDNODE[id]=n;});(n.tools||[]).forEach(([id,w])=>(GTOOLUSE[id]=GTOOLUSE[id]||[]).push([n,w]));});
+const gSReached=n=>gReached(n.mod,n.b);
+const gSKids=id=>GSTORY.filter(n=>n.from.includes(id));
+/* a topic starts a thread when it has no parent or its parent sits in another thread */
+const gSStart=n=>!n.from.length||GSN[n.from[0]].th!==n.th;
+const gThLegend=()=>`<div class="gthl">${GTHO.map(k=>`<span><i style="background:${GTH[k].c}"></i>${GTH[k].t}</span>`).join('')}</div>`;
+/* why a proof is needed: its topic's problem (or its own, GDWHY); bedrock proofs: what the story borrows them for */
+function gWhyOf(d){if(d.mod==='bed'){const u=GTOOLUSE[d.id]||[],r=u.filter(([n])=>gSReached(n));return {bed:1,uses:r.length?r:u.slice(0,1),col:'var(--muted)'};}
+  const n=GDNODE[d.id];return {n,need:GDWHY[d.id]||n.need,from:n.from.map(id=>GSN[id]),col:GTH[n.th].c};}
+const gWhyBody=w=>w.bed?`Borrowed for <b>${gEsc(w.uses[0][0].t)}</b>: ${w.uses[0][1]}.`+(w.uses.length>1?`<span class="gsfrom">Also borrowed for: ${w.uses.slice(1).map(([n])=>gEsc(n.t)).join(' · ')}</span>`:''):w.need+(w.from.length?`<span class="gsfrom">Builds on: ${w.from.map(n=>gEsc(n.t)).join(' · ')}</span>`:'');
+function gWhyHTML(d,mode){const w=gWhyOf(d),b=gWhyBody(w);
+  return mode==='fold'?`<details class="gstory" style="--th:${w.col}"><summary>📖 Why is this needed? <span>say it, then tap to check</span></summary><div>${b}</div></details>`:`<div class="gstory" style="--th:${w.col}" onclick="this.firstChild.classList.remove('gclamp')"><div class="gclamp"><b>📖 Why:</b> ${b}</div></div>`;}
+const gStoryLink=n=>`<div class="gstory" style="--th:${GTH[n.th].c}"><b>${gEsc(n.t)}</b>${n.from.length?`<span class="gsfrom">grows out of ${n.from.map(id=>gEsc(GSN[id].t)).join(' + ')}</span>`:''}<div style="margin-top:6px"><b>The idea:</b> ${n.idea}</div></div>`;
+const gStoryChain=ids=>`<ol class="gschain">${ids.map(id=>{const n=GSN[id];return `<li style="--th:${GTH[n.th].c}"><b>${gEsc(n.t)}</b><div>${n.need}</div></li>`;}).join('')}</ol>`;
+/* story cards, made from the spine: why (topic → its problem), next (topic → what grows out of it), order (a chain of four) and a module's story run */
+const GSC=[];GSTORY.forEach(n=>{GSC.push({id:'sw_'+n.id,type:'story',k:'why',n:n.id,at:[n.mod,n.b]});
+  if(n.from.length)GSC.push({id:'sn_'+n.id,type:'story',k:'next',p:n.from[0],n:n.id,at:[n.mod,n.b]});
+  const ch=[n];let c=n;while(ch.length<4&&c.from.length){c=GSN[c.from[0]];ch.unshift(c);}if(ch.length===4)GSC.push({id:'so_'+n.id,type:'story',k:'order',ids:ch.map(x=>x.id),n:n.id,at:[n.mod,n.b]});});
+[...new Set(GSTORY.map(n=>n.mod))].forEach(m=>GSC.push({id:'sr_'+m,type:'storyrun',mod:m}));
+const gSCNodes=c=>c.type==='storyrun'?GSTORY.filter(n=>c.mod==='all'||n.mod===c.mod):c.k==='order'?c.ids.map(id=>GSN[id]):c.k==='next'?[GSN[c.p],GSN[c.n]]:[GSN[c.n]];
+function gStoryPool(focus){return GSC.filter(c=>{if(c.type==='storyrun')return (focus?c.mod===focus:true)&&GSTORY.filter(n=>n.mod===c.mod&&gSReached(n)).length>=4;
+  return focus?c.at[0]===focus:gSCNodes(c).every(gSReached);});}
+const gSMiss=(ids,bad)=>ids.forEach(id=>{G.sm[id]=bad?(G.sm[id]||0)+1:Math.max(0,(G.sm[id]||0)-1);});
+
+const GVW={gut:1,est:.7,sim:.6,fal:1,tool:1,case:.8,hook:1.1,story:1.6,storyrun:.5};
 /* a variety or hook card only appears once its derivation has been passed at least once in the game */
 const gPrimed=id=>{const s=G.d[id];return !!(s&&s.ok>0);};
 function gVarPool(focus){const hooks=GH.filter(h=>(focus?h[0]===focus:gReached(h[0],h[1]))&&(h[2]?gPrimed(h[2]):GD.some(d=>d.mod===h[0]&&d.b>=h[1]&&gPrimed(d.id)))).map(h=>({id:'h'+GH.indexOf(h),type:'hook',h}));
-  return GV.filter(c=>(focus?gCardMod(c)===focus:gDReached(GDI[c.d]))&&gPrimed(c.d)).concat(hooks);}
+  return GV.filter(c=>(focus?gCardMod(c)===focus:gDReached(GDI[c.d]))&&gPrimed(c.d)).concat(hooks,gStoryPool(focus));}
 /* the module a side card belongs to */
-const gCardMod=c=>c.type==='hook'?c.h[0]:(c.at?c.at[0]:GDI[c.d].mod);
+const gCardMod=c=>c.type==='hook'?c.h[0]:c.type==='storyrun'?c.mod:(c.at?c.at[0]:GDI[c.d].mod);
 /* which proof to serve: a retry after a miss, then the most overdue, then one that has had a few cards' gap, then a new one in course order */
 function gLadderPick(R){const av=R.filter(d=>!gDoneToday(d.id)),played=d=>!!(G.d[d.id]&&G.d[d.id].n);
   const due=av.filter(d=>gIsDue(d.id)&&gLagOK(d.id)).sort((a,b)=>gR(a.id)-gR(b.id));if(due.length)return gPick(due.slice(0,3));
@@ -5005,7 +5215,8 @@ function gNextCard(focus){gRollAll();const R=GD.filter(focus?d=>d.mod===focus:gD
   if(ladder)return {kind:'ladder',d:d.id,lv:gSt(d.id).lv};
   if(!types.length)return {kind:'caught',wait:gWaiting(R)};
   let tot=types.reduce((s,t)=>s+GVW[t],0),x=Math.random()*tot,ty=types[0];for(const t of types){x-=GVW[t];if(x<=0){ty=t;break;}}
-  const c=gPick(fresh.filter(c=>c.type===ty));vt.ids.push(c.id);gSave();return {kind:'v',c,dir:Math.random()<0.5?'h2s':'s2h'};}
+  let cands=fresh.filter(c=>c.type===ty);if(ty==='story'){const ms=cands.filter(c=>gSCNodes(c).some(n=>G.sm[n.id]>0));if(ms.length&&Math.random()<0.6)cands=ms;}
+  const c=gPick(cands);vt.ids.push(c.id);gSave();return {kind:'v',c,dir:Math.random()<0.5?'h2s':'s2h'};}
 
 /* walk: go through one module's proofs in course order, each at its current level (never blocked by the daily limit) */
 const gWalkIds=mod=>GD.filter(d=>d.mod===mod).sort((a,b)=>a.b-b.b).map(d=>d.id);
@@ -5024,10 +5235,12 @@ function openGame(keep){view='game';footer.style.display='none';hintbox.classNam
 function gLeave(){gameReturn=false;gStopSim();}
 function gStopSim(){if(gSimRun){cancelAnimationFrame(gSimRun);gSimRun=null;}}
 function gGo(screen,extra){gStopSim();GS=Object.assign({screen},extra||{});gRender();scrollTop();}
-function gRender(){gStopSim();({home:gHome,card:gCardScr,node:gNodeScr,cold:gColdScr,saves:gSavesScr}[GS.screen]||gHome)();gBind(stage);}
+function gRender(){gStopSim();({home:gHome,card:gCardScr,node:gNodeScr,cold:gColdScr,saves:gSavesScr,story:gStoryScr,snode:gSNodeScr}[GS.screen]||gHome)();gBind(stage);}
 function gBind(root){renderMath(root);
   root.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>{const g=el.dataset.go;if(g==='play')gGo('card',{card:gNextCard()});else gGo(g);});
   root.querySelectorAll('[data-node]').forEach(el=>el.onclick=()=>gGo('node',{id:el.dataset.node}));
+  root.querySelectorAll('[data-snode]').forEach(el=>el.onclick=()=>gGo('snode',{id:el.dataset.snode}));
+  root.querySelectorAll('[data-srun]').forEach(el=>el.onclick=e=>{e.stopPropagation();const m=el.dataset.srun;gGo('card',{card:{kind:'v',c:{id:'sr_'+m,type:'storyrun',mod:m}}});});
   root.querySelectorAll('[data-say]').forEach(el=>el.onclick=e=>{e.stopPropagation();gSpeak(+el.dataset.say);});
   root.querySelectorAll('[data-ext]').forEach(el=>el.onclick=e=>{e.stopPropagation();const [c,m,b]=el.dataset.ext.split(':');window.open(COURSE_URL[c]+'#m'+m+'b'+b,'_blank');});
   root.querySelectorAll('[data-beat]').forEach(el=>el.onclick=e=>{e.stopPropagation();const [m,b]=el.dataset.beat.split(':');gOpenBeat(m,+b);});}
@@ -5044,7 +5257,8 @@ function gHome(){gRollAll();const td=gToday(),R=GD.filter(gDReached),due=R.filte
   stage.innerHTML=`<div class="card"><div class="gtop"><h2 style="margin:0">Proof Map</h2><span class="gstreak" title="days in a row; 🧊 = streak freezes banked">🔥 ${gStreak()}${G.frz?' <span style="color:var(--accent)">'+'🧊'.repeat(G.frz)+'</span>':''}</span></div>
     <div class="glit"><div class="pbar"><i style="width:${Math.min(100,td.n*10)}%"></i></div><span>Today ${td.n} / 10 cards · ${G.pts} pts · ${due} due · ${nw} new</span></div>
     <button class="btn primary gplaybtn" data-go="play">Play${due?' · '+due+' due':nw?' · '+nw+' new':''}</button>
-    <p class="small" style="margin:10px 2px 0">Rebuild the course’s proofs with less and less help, mixed with quick gut checks and estimates. One card keeps the 🔥 streak; 10 make the daily goal and bank a 🧊 freeze that covers a missed day (2 at most).</p><details class="small" style="margin:6px 2px 0"><summary style="cursor:pointer;color:var(--muted)">How the levels work</summary><p style="margin:6px 0 0">1 order the steps · 2 spot the wrong line · 3 next move · 4 fill the gap · 5 skeleton · 6 cold. A proof climbs at most two levels a day; cold waits for a new day.</p></details></div>
+    <p class="small" style="margin:10px 2px 0">Rebuild the course’s proofs with less and less help, mixed with story cards (why each topic exists, what grows out of it) and quick gut checks. One card keeps the 🔥 streak; 10 make the daily goal and bank a 🧊 freeze that covers a missed day (2 at most).</p><details class="small" style="margin:6px 2px 0"><summary style="cursor:pointer;color:var(--muted)">How the levels work</summary><p style="margin:6px 0 0">1 order the steps · 2 spot the wrong line · 3 next move · 4 fill the gap · 5 skeleton · 6 cold. A proof climbs at most two levels a day; cold waits for a new day. Each proof also asks why it’s needed: shown at levels 1–2, a self-check at 3–5, and the first line you compare at cold.</p></details></div>
+    <div class="card"><div class="gmhead"><div><div class="gmt2">📖 The story</div><div class="small">${GSTORY.filter(gSReached).length} of ${GSTORY.length} topics reached. Each one exists because an earlier topic left a problem open.</div></div></div>${gThLegend()}<div class="gacts"><button class="btn ghost gfocb" data-go="story">Story map ›</button><button class="btn ghost gfocb" data-srun="all">Tell the story ›</button></div></div>
     ${['bed','p0','p1','p2'].map(gModuleMap).join('')}
     <div class="card gfoot" data-go="saves">Saves, devices and reset ›</div>`;
   stage.querySelectorAll('[data-cold]').forEach(b=>b.onclick=()=>gColdStart(b.dataset.cold));
@@ -5072,11 +5286,40 @@ function gModuleMap(mod){const ds=GD.filter(d=>d.mod===mod),memo={};ds.forEach(d
   return `<div class="card"><div class="gmhead"><div><div class="gmt2">${gModName(mod)}</div><div class="small">${mod==='bed'?'The Calculus and Linear Algebra results the course rests on':gEsc(MODULES[gModNum(mod)-1].title)}${c?' · mastered '+c.date:''}</div>${ready?'':coldBtn}</div>${ready?coldBtn:''}</div>
     <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin-top:8px"><defs><marker id="gah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#5d6f85"/></marker></defs>${arrows}${nodes}</svg><div class="gacts"><button class="btn ghost gfocb" data-walk="${mod}">Walk in order ›</button><button class="btn ghost gfocb" data-focus="${mod}">Play only ${mod==='bed'?'the bedrock':gModName(mod)} ›</button></div></div>`;}
 
+/* ---------- the story map ---------- */
+function gStoryScr(){const ex=!!GS.exp;
+  const chap=m=>{const ns=GSTORY.filter(n=>n.mod===m);
+    const rows=ns.map(n=>{const r=gSReached(n);return `<div class="gsrow${r?'':' lock'}${ex?' ex':''}" data-snode="${n.id}" data-id="${n.id}"><div class="t">${gEsc(n.t)}</div><div class="f">${gSStart(n)?`<span style="color:${GTH[n.th].c}">new thread</span>${n.from.length?' · ':''}`:''}${n.from.length?'← '+n.from.map(f=>(GSN[f].mod!==m?gModName(GSN[f].mod)+': ':'')+gEsc(GSN[f].t)).join(' + '):''}</div>${r?`<div class="n">${n.need}</div>${ex?`<div class="n i">→ ${n.idea}</div>`:''}`:`<div class="n">${gModName(n.mod)}, beat ${n.b+1}: not reached yet</div>`}</div>`;}).join('');
+    return `<div class="card"><div class="gmhead"><div><div class="gmt2">${gModName(m)}</div><div class="small">${gEsc(MODULES[gModNum(m)-1].title)}</div></div>${ns.filter(gSReached).length>=3?`<button class="btn ghost" data-srun="${m}">Tell it ›</button>`:''}</div><div class="gsmap" data-ch="${m}"><svg></svg>${rows}</div></div>`;};
+  stage.innerHTML=`<div class="card"><div class="gnav"><span class="back" data-go="home">‹ Map</span><span class="gtitle">The story</span></div><h2 style="margin:4px 0 6px">The story so far</h2><p class="small">Every topic exists because an earlier topic left a problem open. Each lane is a thread; a line joins a topic to the one it grows out of (dashed: another topic it also uses). Tap a topic for its problem, its idea and its proofs.</p>${gThLegend()}<div class="gacts"><button class="btn primary" data-srun="all">Tell it all ›</button><button class="btn ghost" id="gsex">${ex?'Compact':'Expand all'}</button></div></div>${[...new Set(GSTORY.map(n=>n.mod))].map(chap).join('')}`;
+  document.getElementById('gsex').onclick=()=>{GS.exp=!ex;gRender();};setTimeout(gStoryDraw,0);}
+/* draw each chapter's lanes and links once its rows are laid out (heights depend on the rendered math) */
+function gStoryDraw(){if(GS.screen!=='story')return;stage.querySelectorAll('.gsmap').forEach(box=>{const m=box.dataset.ch,ns=GSTORY.filter(n=>n.mod===m),ths=GTHO.filter(t=>ns.some(n=>n.th===t)),LANE=16,GX=10;
+  const lx=n=>GX+ths.indexOf(n.th)*LANE,GW=GX+(ths.length-1)*LANE+14,y={};
+  box.querySelectorAll('.gsrow').forEach(r=>{r.style.paddingLeft=GW+'px';});
+  box.querySelectorAll('.gsrow').forEach(r=>{y[r.dataset.id]=r.offsetTop+19;});let svg='';
+  ns.forEach(n=>n.from.forEach((f,k)=>{if(y[f]==null)return;const p=GSN[f],x1=lx(p),y1=y[f],x2=lx(n),y2=y[n.id],d=Math.min(40,(y2-y1)*0.5);
+    svg+=`<path d="M${x1},${y1} C${x1},${y1+d} ${x2},${y2-d} ${x2},${y2}" stroke="${GTH[n.th].c}" stroke-width="${k?1.2:2}" fill="none" opacity="${k?0.5:0.85}" ${k?'stroke-dasharray="3 3"':''}/>`;}));
+  ns.forEach(n=>{svg+=`<circle cx="${lx(n)}" cy="${y[n.id]}" r="${gSStart(n)?6.5:5}" fill="${gSReached(n)?GTH[n.th].c:'#121a26'}" stroke="${GTH[n.th].c}" stroke-width="1.6"/>`;});
+  const sv=box.querySelector('svg');sv.setAttribute('width',GW);sv.setAttribute('height',box.offsetHeight);sv.innerHTML=svg;});}
+function gSNodeScr(){const n=GSN[GS.id],r=gSReached(n),col=GTH[n.th].c,kids=gSKids(n.id);
+  const chip=x=>`<span class="gchip" data-snode="${x.id}" style="border-color:${GTH[x.th].c}">${gEsc(x.t)}</span>`;
+  stage.innerHTML=`<div class="card"><div class="gnav"><span class="back" data-go="story">‹ Story</span><span class="gtitle">${gModName(n.mod)}</span></div>
+    <div class="small" style="color:${col};margin-top:6px">${gEsc(GTH[n.th].t)}${gSStart(n)?' · starts this thread':''}</div><div class="gname" style="color:${col}">${gEsc(n.t)}</div>
+    ${r?`<div class="gstory" style="--th:${col}"><b>The problem.</b> ${n.need}</div><div class="gstory" style="--th:${col}"><b>The idea.</b> ${n.idea}</div>`:`<p class="small">You haven’t reached its beat (${gModName(n.mod)}, beat ${n.b+1}) in the course yet.</p>`}
+    <p class="small">Grows out of: ${n.from.length?n.from.map(f=>chip(GSN[f])).join(' '):'nothing: the story starts here'}</p>
+    <p class="small">Leads to: ${kids.length?kids.map(chip).join(' '):'nothing yet'}</p>
+    ${(n.gd||[]).length?`<p class="small">Proofs: ${n.gd.map(id=>`<span class="gchip ${G.d[id]&&G.d[id].n?'g':''}" data-node="${id}">${gEsc(GDI[id].t)}</span>`).join(' ')}</p>`:''}
+    ${(n.tools||[]).length?`<p class="small">Borrowed from Calculus / Linear Algebra: ${n.tools.map(([id])=>`<span class="gchip" data-node="${id}">${gEsc(GDI[id].t)}</span>`).join(' ')}</p>`:''}
+    <div style="margin-top:6px">${gBeatLink(n.mod,n.b)}</div>
+    <div class="gacts"><button class="btn ghost" data-srun="${n.mod}">Tell ${gModName(n.mod)}’s story ›</button></div></div>`;}
+
 /* ---------- node sheet ---------- */
 function gNodeScr(){const d=GDI[GS.id],s=G.d[d.id],lv=s&&s.n?s.lv:0;
   const nm=id=>`<span class="gchip ${G.d[id]&&G.d[id].n?'g':''}" data-node="${id}">${gEsc(GDI[id].t)}${GDI[id].mod!==d.mod?' ('+(GDI[id].mod==='bed'?'bedrock':'M'+gModNum(GDI[id].mod))+')':''}</span>`;
   const used=GD.filter(x=>x.pre.includes(d.id));
   stage.innerHTML=`<div class="card">${gNav(gModName(d.mod))}<div class="gname">${gEsc(d.t)}</div><div class="gprompt">${gTex(d.goal)}</div>
+    ${gWhyHTML(d,'open')}${GDNODE[d.id]?`<p class="small">In the story: <span class="gchip" data-snode="${GDNODE[d.id].id}" style="border-color:${GTH[GDNODE[d.id].th].c}">${gEsc(GDNODE[d.id].t)}</span></p>`:''}
     <p class="small">${lv?'Level '+lv+' · '+GLV[lv]+(lv<6?' — next: '+GLV[lv+1]:'')+' · '+s.ok+' right of '+s.n:'Not played yet — it starts at level 1, order the steps.'}</p>${gHookBox(d.id)}
     ${gDReached(d)?'':`<p class="small">You haven’t reached its beat (Module ${gModNum(d.mod)}, beat ${d.b+1}) in the course on this device yet, so this stays out of your daily feed. You can still play it here.</p>`}
     <div class="gacts"><button class="btn primary" id="gplay1">Play it now${lv?' · level '+lv:''}</button></div>
@@ -5091,8 +5334,8 @@ function gCardScr(){const c=GS.card;if(c.kind==='none'){stage.innerHTML=`<div cl
   if(c.kind==='walkend'){stage.innerHTML=`<div class="card">${gNav('')}<h2>${gModName(c.mod)}: walked through</h2><p>That was all ${gWalkIds(c.mod).length} of its proofs, in course order.</p><div class="gacts"><button class="btn primary" id="gwk">Walk again ›</button><button class="btn ghost" data-go="home">Map</button></div></div>`;document.getElementById('gwk').onclick=()=>gGo('card',gWalkAt(c.mod,0));return;}
   if(c.kind==='caught'){stage.innerHTML=`<div class="card">${gNav('')}<h2>All caught up${c.wait?'':' for today'}</h2><p>${c.wait?`${c.wait===1?'One proof you missed comes':c.wait+' proofs you missed come'} back in a few minutes (a gap is what makes the retry count). Everything else`:'Every proof you’ve reached'} has been played at its current level today, and you’ve seen every side card. The next levels open tomorrow: coming back after a break is what makes them stick.</p><p class="small">To keep going now, open any proof on the map and practise a level (it doesn’t change your level), or reach new beats in the course.</p><div class="gacts"><button class="btn primary" data-go="home">Back to the map</button></div></div>`;return;}
   if(GS.gold==null)GS.gold=Math.random()<1/9;
-  const vt=c.kind==='ladder'?'':({gut:'Gut check',est:'Estimate',sim:'Predict, then simulate',fal:'True or false',tool:'Which tool?',case:'Trading case',hook:'Hook'})[c.c.type],
-    vd=c.kind==='ladder'?null:GDI[c.c.d||(c.c.h&&c.c.h[2])],vtop=c.kind==='ladder'?'':(c.c.topic||(vd?vd.t:(c.c.h?gModName(c.c.h[0]):''))),
+  const vt=c.kind==='ladder'?'':({gut:'Gut check',est:'Estimate',sim:'Predict, then simulate',fal:'True or false',tool:'Which tool?',case:'Trading case',hook:'Hook',story:'Story',storyrun:'Tell the story'})[c.c.type],
+    vd=c.kind==='ladder'?null:GDI[c.c.d||(c.c.h&&c.c.h[2])],vtop=c.kind==='ladder'?'':(c.c.topic||(c.c.type==='story'?GTH[GSN[c.c.n].th].t:c.c.type==='storyrun'?(c.c.mod==='all'?'whole course':gModName(c.c.mod)):(vd?vd.t:(c.c.h?gModName(c.c.h[0]):'')))),
     lbl=c.kind==='ladder'?gEsc(GDI[c.d].t)+' · L'+c.lv:(c.c.lbl||vt)+(vtop?' · '+gEsc(vtop):'');
   if(c.practice)GS.gold=false;
   stage.innerHTML=`<div class="card">${gNav(lbl)}${gFocusBar()}<div class="gmeta"><span>${c.practice?'Practice — doesn’t count':(GSESS.combo>=3?'Combo ×'+gMult()+' · ':'')+G.pts+' pts'}</span><span>${GS.gold?'<b class="ggold">★ Bonus: 3× points</b>':''}</span></div><div id="gbody"></div><div id="gfeed"></div></div>`;
@@ -5111,7 +5354,7 @@ const gMult=()=>GSESS.combo>=10?3:GSESS.combo>=6?2:GSESS.combo>=3?1.5:1;
 function gCardDone(ok,o){const c=GS.card;let msg='';
   if(c.practice){const fb=document.getElementById('gfeed');fb.innerHTML=`<div class="gres ${ok?'ok':o.hold?'hold':'no'}">${ok?'Right':o.hold?'Almost':'Not this time'}${o.note?' · '+gEsc(o.note):''}</div><p class="small">Practice: your level and points don’t change.</p>${o.extra||''}${c.kind==='ladder'?`<div class="ggoal">${gTex(GDI[c.d].goal)}</div>`+gHook1(GDI[c.d]):''}${gAgainNext(ok||o.hold||c.kind!=='ladder')}`;gBind(fb);gWireAgainNext(c);setTimeout(()=>gShow(fb.querySelector('.gres'),0.18,true),60);return;}
   if(c.kind==='ladder'){msg=o.hold?gLadderHold(c.d):gLadderDone(c.d,ok,o.clean!==false,c.lv);GSESS.lastD=c.d;}else if(!ok)gNudge(c.c.d||(c.c.h&&c.c.h[2]));
-  GSESS.combo=ok?GSESS.combo+1:o.hold?GSESS.combo:0;const base=c.kind==='ladder'?10*c.lv:(o.great?20:10),pts=ok?Math.round(base*gMult()*(GS.gold?3:1)):o.hold?Math.round(base*0.5*gMult()):0;G.pts+=pts;
+  GSESS.combo=ok?GSESS.combo+1:o.hold?GSESS.combo:0;const base=o.base||(c.kind==='ladder'?10*c.lv:(o.great?20:10)),pts=ok?Math.round(base*gMult()*(GS.gold?3:1)):o.hold?Math.round(base*0.5*gMult()):0;G.pts+=pts;
   const td=gToday();td.n++;if(!G.days.includes(td.date)){G.days.push(td.date);if(G.days.length>500)G.days.shift();}if(td.n===10){const fz=G.frz<2;if(fz)G.frz++;setTimeout(()=>gToast('Daily goal done · 🔥 '+gStreak()+(fz?' · +1 🧊':''),true),300);}
   GSESS.n++;GSESS.lastType=c.kind==='ladder'?'l':'v';if(c.kind==='v')GSESS.lastVType=c.c.type;gSave();
   const d=c.kind==='ladder'?GDI[c.d]:(c.c.h?{mod:c.c.h[0],b:c.c.h[1]}:c.c.at?{mod:c.c.at[0],b:c.c.at[1]}:GDI[c.c.d])||null;
@@ -5136,7 +5379,7 @@ function gAsk(root,id,a,tries,cb){const inp=root.querySelector('#'+id),btn=root.
 const gStepsHTML=(d,upto,blank)=>d.steps.slice(0,upto).map((s,i)=>i===blank?`<div class="gline blank">?</div>`:`<div class="gline">${gTex(s.t)}<div class="gwhy">${gEsc(s.w)}</div></div>`).join('');
 
 /* ---------- ladder levels: the question is shown, never the result ---------- */
-const gAskBox=d=>`<div class="ggoal">${gTex(d.ask)}</div>`;
+const gAskBox=d=>{const c=GS.card,lv=GS.screen==='card'&&c&&c.kind==='ladder'?c.lv:6;return (lv<=2?gWhyHTML(d,'open'):lv<=5?gWhyHTML(d,'fold'):'')+`<div class="ggoal">${gTex(d.ask)}</div>`;};
 const gReveal=(d,root)=>{const sb=root.querySelector('#gsteps')||root;sb.insertAdjacentHTML('beforeend',`<p class="small" style="margin-top:12px">The derivation:</p>`+gStepsHTML(d,d.steps.length));renderMath(sb);};
 const GLR={
 1:(d,ctx)=>{const n=d.steps.length,dep=i=>(GDEP[d.id]&&GDEP[d.id][i])||(i?[i-1]:[]),order=gShuf([...Array(n).keys()]),placed=[];let miss=0;
@@ -5170,15 +5413,15 @@ const GLR={
 6:(d,ctx)=>gCheckpoints(d,ctx,true)};
 function gCheckpoints(d,ctx,cold){const Q=d.check;let k=0,clean=true,allok=true;
   const scaffold=cold?'':`${gHook1(d)}<p class="small">The steps, in words:</p><ol class="gwhyl">${d.steps.map(s=>`<li>${gEsc(s.w)}</li>`).join('')}</ol>`;
-  ctx.body.innerHTML=`<p class="small">${cold?'Cold: derive the whole path from memory, on paper or in your head. Then answer, and compare with the full derivation.':'Skeleton: produce each line from the reasons below, on paper or in your head. Then answer.'}</p>${gAskBox(d)}${scaffold}<div id="gq"></div><div id="gsteps"></div>`;
+  ctx.body.innerHTML=`<p class="small">${cold?'Cold: first say why this result is needed and what it builds on. Then derive the whole path from memory, on paper or in your head, answer, and compare.':'Skeleton: produce each line from the reasons below, on paper or in your head. Then answer.'}</p>${gAskBox(d)}${scaffold}<div id="gq"></div><div id="gsteps"></div>`;
   const next=()=>{if(k>=Q.length)return finish();const q=Q[k],box=document.getElementById('gq');box.insertAdjacentHTML('beforeend',`<div class="gcp"><p class="gprompt">${k+1}. ${q.q}</p>${gInputRow('gc'+k,q.a.expr?'a formula':'a number',q.a)}</div>`);renderMath(box);if(k){gShow(box.lastElementChild,0.25);const ip=document.getElementById('gc'+k);if(ip)ip.focus({preventScroll:true});}
     gAsk(box,'gc'+k,q.a,2,(ok,first)=>{if(!first)clean=false;if(!ok)allok=false;k++;next();});};
   const finish=()=>{if(!cold){gReveal(d,ctx.body);return ctx.done(allok,{clean});}
-    const sb=document.getElementById('gsteps'),req=d.steps.filter(s=>!s.opt).length,miss=new Set();
-    sb.innerHTML=`<p class="small" style="margin-top:12px">Compare with your derivation. Tap any line you didn’t have.</p>`+d.steps.map((s,i)=>`<button class="gline tap gck" data-i="${i}"><span class="gmk">✓</span>${gTexS(s.t)}<div class="gwhy">${gEsc(s.w)}${s.opt?' <i>(a consequence — not required)</i>':''}</div></button>`).join('')+`<div class="gacts gend" id="gckw"><button class="btn primary" id="gckd">I had every line ✓</button></div>`;renderMath(sb);
-    const lbl=()=>{const n=[...miss].filter(i=>!d.steps[i].opt).length;document.getElementById('gckd').textContent=n?`Done · missed ${n} of ${req}`:'I had every line ✓';};
+    const sb=document.getElementById('gsteps'),W=gWhyOf(d),L=[{why:1}].concat(d.steps),req=L.filter(s=>!s.opt).length,miss=new Set();
+    sb.innerHTML=`<p class="small" style="margin-top:12px">Compare with what you said and derived. Tap any line you didn’t have.</p>`+L.map((s,i)=>s.why?`<button class="gline tap gck gsline" data-i="0" style="--th:${W.col}"><span class="gmk">✓</span><b>Why it’s needed.</b> ${gWhyBody(W)}</button>`:`<button class="gline tap gck" data-i="${i}"><span class="gmk">✓</span>${gTexS(s.t)}<div class="gwhy">${gEsc(s.w)}${s.opt?' <i>(a consequence — not required)</i>':''}</div></button>`).join('')+`<div class="gacts gend" id="gckw"><button class="btn primary" id="gckd">I had every line ✓</button></div>`;renderMath(sb);
+    const nmiss=()=>[...miss].filter(i=>!L[i].opt).length,lbl=()=>{const n=nmiss();document.getElementById('gckd').textContent=n?`Done · missed ${n} of ${req}`:'I had every line ✓';};
     sb.querySelectorAll('.gck').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(miss.has(i))miss.delete(i);else miss.add(i);b.classList.toggle('missed',miss.has(i));b.querySelector('.gmk').textContent=miss.has(i)?'✗ missed':'✓';lbl();});
-    document.getElementById('gckd').onclick=()=>{const n=[...miss].filter(i=>!d.steps[i].opt).length,all=n===0;sb.querySelectorAll('.gck').forEach(b=>b.disabled=true);document.getElementById('gckw').remove();
+    document.getElementById('gckd').onclick=()=>{const n=nmiss(),all=n===0;sb.querySelectorAll('.gck').forEach(b=>b.disabled=true);document.getElementById('gckw').remove();if(miss.has(0)&&GDNODE[d.id])gSMiss([GDNODE[d.id].id],true);
       if(allok&&n===1)return ctx.done(false,{hold:true,note:(req-1)+' of '+req+' lines'});ctx.done(allok&&all,{clean:clean&&all,note:all?'':(req-n)+' of '+req+' lines'});};
     gShow(sb,0.12,true);};
   next();}
@@ -5203,6 +5446,39 @@ sim:(c,ctx)=>{ctx.body.innerHTML=`<p class="gprompt">${c.q}</p>${gOpts(c.o.map(g
     const step=()=>{for(let i=0;i<800&&n<N;i++){const v=f();acc+=v;acc2+=v*v;n++;}const m=acc/n,sd=Math.sqrt(Math.max(0,acc2/n-m*m)),val=c.sd?sd:m;
       box.innerHTML=`<div class="gsimv">${n.toLocaleString()} trials · ${c.mean||c.sd?val.toFixed(3):(val*100).toFixed(1)+'%'}</div><div class="pbar"><i style="width:${n/N*100}%"></i></div><p class="small">Formula: ${c.mean||c.sd?c.exact.toFixed(3):(c.exact*100).toFixed(1)+'%'}</p>`;
       if(n<N)gSimRun=requestAnimationFrame(step);else{gSimRun=null;ctx.done(ok,{note:ok?'good prediction':''});}};step();});},
+story:(c,ctx)=>{const n=GSN[c.n],pool=x=>GSTORY.filter(y=>y!==x&&(gSReached(y)||y.mod===x.mod)),
+    pickD=(arr,k,pref)=>gShuf(arr.filter(pref)).concat(gShuf(arr.filter(y=>!pref(y)))).slice(0,k);
+  const ix=y=>GSTORY.indexOf(y),near=(y,r)=>Math.abs(ix(y)-ix(n))<=r;
+  if(c.k==='why'){const opts=gShuf([n].concat(pickD(pool(n).filter(y=>y.mod===n.mod||near(y,3)),2,y=>near(y,3))));if(window.gTest)window.gDbg={ok:opts.indexOf(n)};
+    ctx.body.innerHTML=`<p class="small">Why did the course need this? Say it first, then pick the problem it was built to solve.</p><div class="gstitle" style="--th:${GTH[n.th].c}">${gEsc(n.t)}</div>${gOpts(opts.map(x=>x.need))}`;
+    gChoose(ctx,null,opts.indexOf(n),(ok,i)=>{gSMiss([n.id],!ok);ctx.done(ok,{extra:(ok?'':`<p class="small">The one you picked is the problem behind <b>${gEsc(opts[i].t)}</b>.</p>`)+gStoryLink(n)});});return;}
+  if(c.k==='next'){const p=GSN[c.p],kids=new Set(gSKids(p.id).map(x=>x.id)),
+      cand=pool(n).filter(y=>y!==p&&!kids.has(y.id)),late=cand.filter(y=>ix(y)>ix(p)),ds=pickD(late,2,y=>near(y,4)).concat(cand.filter(y=>!late.includes(y)).sort((a,b)=>Math.abs(ix(a)-ix(n))-Math.abs(ix(b)-ix(n)))).slice(0,2),
+      opts=gShuf([n].concat(ds));if(window.gTest)window.gDbg={ok:opts.indexOf(n)};
+    ctx.body.innerHTML=`<p class="small">This topic left a new problem open. Say what it is, then pick the topic that grows out of it.</p><div class="gstitle" style="--th:${GTH[p.th].c}">${gEsc(p.t)}</div><p class="gsidea">${p.idea}</p>${gOpts(opts.map(x=>gEsc(x.t)))}`;
+    gChoose(ctx,null,opts.indexOf(n),ok=>{gSMiss([n.id],!ok);ctx.done(ok,{extra:`<div class="gstory" style="--th:${GTH[n.th].c}"><b>${gEsc(n.t)}</b> takes on: ${n.need}</div>`});});return;}
+  const ids=c.ids,sh=gShuf(ids),placed=[];let m=0;
+  const draw=()=>{ctx.body.innerHTML=`<p class="small">Put these topics in story order: each one grows out of the one before it.</p><div id="gpl">${placed.map((id,k)=>`<div class="gline gsline" style="--th:${GTH[GSN[id].th].c}"><span class="gnum">${k+1}</span>${gEsc(GSN[id].t)}</div>`).join('')}</div>`+
+      (placed.length<ids.length?`<p class="small" id="gnl" style="margin:10px 0 4px">${placed.length?'Next:':'First:'}</p><div class="miniout no" id="gom"></div><div class="gopts">${sh.filter(id=>!placed.includes(id)).map(id=>`<button class="gline tap" data-s="${id}">${gEsc(GSN[id].t)}</button>`).join('')}</div>`:'');
+    if(placed.length===ids.length){gSMiss(ids,m>1);return ctx.done(m<=1,{clean:m===0,note:m?m+' early pick'+(m>1?'s':''):'',extra:gStoryChain(ids)});}
+    if(placed.length)gShow(document.getElementById('gnl'),0.3,false,true);
+    ctx.body.querySelectorAll('.gopts .tap').forEach(b=>b.onclick=()=>{const id=b.dataset.s;if(id===ids[placed.length]){placed.push(id);draw();return;}
+      m++;b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),700);document.getElementById('gom').textContent='Not yet: that one grows out of a topic that isn’t placed yet.';});};draw();},
+storyrun:(c,ctx)=>{const ns=GSTORY.filter(n=>(c.mod==='all'||n.mod===c.mod)&&gSReached(n));if(!ns.length){ctx.body.innerHTML='<p>Reach a beat in the course first.</p>';return;}
+  const miss=new Set();let k=0,lm='';
+  ctx.body.innerHTML=`<p class="gprompt">Tell the story of ${c.mod==='all'?'the course so far':gModName(c.mod)}, one topic at a time.</p><p class="small">${ns.length} topics, starting with <b>${gEsc(ns[0].t)}</b>. Before each tap, say out loud or on paper what problem comes next and what idea answers it. Tap any topic you didn’t get to mark it missed.</p><div id="gsrl"></div><div class="gacts gend" id="gckw"><button class="btn primary" id="gckd">Show topic 1 of ${ns.length} ›</button></div>`;
+  const sb=document.getElementById('gsrl'),btn=document.getElementById('gckd');
+  const item=(n,i)=>`<button class="gline tap gck gsline" data-i="${i}" style="--th:${GTH[n.th].c}"><span class="gmk">✓</span><b>${gEsc(n.t)}</b>${n.from.length?`<span class="gsfrom">← ${n.from.map(id=>gEsc(GSN[id].t)).join(' + ')}</span>`:''}<div class="gwhy">${n.need}</div><div class="gwhy">→ ${n.idea}</div></button>`;
+  const hint=()=>{const old=document.getElementById('gsrq');if(old)old.remove();if(k<ns.length){const n=ns[k],ps=n.from.filter(f=>ns.some(x=>x.id===f)||GSN[f]).map(f=>GSN[f]);sb.insertAdjacentHTML('beforeend',`<div class="gline blank gsq" id="gsrq">${k===0?`<b>${gEsc(n.t)}</b>: what problem does it answer, and how?`:`${gSStart(n)?`<b style="color:${GTH[n.th].c}">A new thread starts: ${gEsc(GTH[n.th].t)}.</b> `:''}${ps.length?(()=>{const sib=ns.filter(x=>x.from[0]===n.from[0]),q=sib.indexOf(n)+1,nth=['','first','second','third','fourth','fifth','sixth'][q]||q+'th';return `Next grows out of <b>${ps.map(x=>gEsc(x.t)).join('</b> + <b>')}</b>`+(sib.length>1?`: the ${nth} of ${sib.length} problems it left open here.`:'.')+' ';})():''}What problem is it, and what answers it?`}</div>`);}};
+  const label=()=>{btn.textContent=k<ns.length?`Show topic ${k+1} of ${ns.length} ›`:(miss.size?`Done · had ${ns.length-miss.size} of ${ns.length}`:`Done · had all ${ns.length} ✓`);};
+  hint();
+  btn.onclick=()=>{if(k<ns.length){const n=ns[k];document.getElementById('gsrq').remove();let h='';if(c.mod==='all'&&n.mod!==lm){lm=n.mod;h=`<div class="gschap">${gModName(n.mod)} · ${gEsc(MODULES[gModNum(n.mod)-1].title)}</div>`;}
+      sb.insertAdjacentHTML('beforeend',h+item(n,k));const el=sb.lastElementChild;renderMath(el);
+      el.onclick=()=>{const i=+el.dataset.i;if(miss.has(i))miss.delete(i);else miss.add(i);el.classList.toggle('missed',miss.has(i));el.querySelector('.gmk').textContent=miss.has(i)?'✗ missed':'✓';label();};
+      k++;hint();label();const q=document.getElementById('gsrq')||el;const r=q.getBoundingClientRect();if(r.bottom>innerHeight-90)window.scrollTo({top:scrollY+r.bottom-innerHeight+110,behavior:'smooth'});return;}
+    sb.querySelectorAll('.gck').forEach(b=>b.disabled=true);document.getElementById('gckw').remove();ns.forEach((n,i)=>gSMiss([n.id],miss.has(i)));
+    const m=miss.size,ok=m===0,hold=!ok&&m<=Math.max(1,Math.round(ns.length/10));
+    ctx.done(ok,{hold,base:3*ns.length,note:m?(ns.length-m)+' of '+ns.length+' topics':'',extra:m?'<p class="small">The topics you missed come back first as story cards.</p>':''});};},
 hook:(c,ctx,dir)=>{const h=c.h,met=GH.filter(x=>x!==h&&gReached(x[0],x[1])&&(!x[2]||gPrimed(x[2]))),pool=met.length>=2?met:GH.filter(x=>x!==h&&gReached(x[0],x[1])),same=pool.filter(x=>x[0]===h[0]),others=gShuf(same.length>=2?same:pool).slice(0,2),all=gShuf([h].concat(others)),ci=all.indexOf(h);
   const hi=GH.indexOf(h);if(dir==='h2s'){ctx.body.innerHTML=`<p class="small">Which step does this hook encode?</p>${gHookRow(hi,1)}${gOpts(all.map(x=>x[4]))}`;}
   else{ctx.body.innerHTML=`<p class="small">${gModName(h[0])}, beat ${h[1]+1}. Which memory hook is for this step?</p><p class="gprompt">${h[4]}</p>${gOpts(all.map(x=>GHX[GH.indexOf(x)][0]+' ⚓ '+gEsc(x[3])),'gh')}`;}
